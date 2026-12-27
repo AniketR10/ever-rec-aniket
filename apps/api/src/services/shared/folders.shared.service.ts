@@ -361,6 +361,26 @@ export class FoldersSharedService {
   }
 
   /**
+   * Runs a transaction, again when another write of this server cancels it. A rename or a new color
+   * of the folder does: Firebase then drops the waiting transaction with the error 'set', without
+   * applying it. Any other error is passed on, as the change may have been applied.
+   */
+  private async transactionAfterOtherWrites<T>(
+    ref: admin.database.Reference,
+    update: (current: T | null) => T | null,
+  ) {
+    const maxAttempts = 5;
+    for (let attempt = 1; ; attempt += 1) {
+      try {
+        return await ref.transaction(update);
+      } catch (e) {
+        const isCancelled = e instanceof Error && e.message === 'set';
+        if (!isCancelled || attempt === maxAttempts) throw e;
+      }
+    }
+  }
+
+  /**
    * Adds `change` to a folder's item count in a transaction, so concurrent
    * changes can't overwrite each other and the folder's other fields are
    * never rewritten from a stale copy.
@@ -384,14 +404,18 @@ export class FoldersSharedService {
 
       // Returning the null value unchanged lets Firebase retry with the
       // server copy, instead of aborting before it has been loaded.
-      const { committed, snapshot } = await folderRef.transaction((folder) => {
+      const addChange = (folder: IDbFolder | null) => {
         if (folder) {
           // Number() guards against a count stored as a string by older writes
           folder.items = Math.max(0, (Number(folder.items) || 0) + change);
           folder.updated = updated;
         }
         return folder;
-      });
+      };
+      const { committed, snapshot } = await this.transactionAfterOtherWrites(
+        folderRef,
+        addChange,
+      );
 
       if (!snapshot.exists()) {
         return sendError('Folder not found.');

@@ -9,8 +9,22 @@ import { ItemType } from '../../interfaces/_types';
 import { ResStatusEnum } from '../../enums/ResStatusEnum';
 
 const mockDb = createFakeRealtimeDb();
+// Set by a test: the errors the next transactions end with, without applying their change.
+let mockTransactionErrors: string[] = [];
 jest.mock('firebase-admin', () => ({
-  database: () => mockDb.admin.database(),
+  database: () => ({
+    ref: (path: string) => {
+      const ref = mockDb.admin.database().ref(path);
+      return {
+        ...ref,
+        transaction: async (update: (current: any) => any) => {
+          const message = mockTransactionErrors.shift();
+          if (message) throw new Error(message);
+          return ref.transaction(update);
+        },
+      };
+    },
+  }),
 }));
 
 const uid = 'uid-owner';
@@ -29,6 +43,7 @@ describe.each<[ItemType, string]>([
     service = new FoldersSharedService();
     mockDb.writes = [];
     mockDb.staleReads = {};
+    mockTransactionErrors = [];
     mockDb.data = {
       users: {
         [uid]: {
@@ -70,6 +85,34 @@ describe.each<[ItemType, string]>([
 
     expect(res.data).toEqual({ id: 'A', items: 2 });
     expect(stored().A.name).toBe('A');
+  });
+
+  it('sends the change again, once, when a rename of the folder cancelled it', async () => {
+    mockTransactionErrors = ['set', 'set'];
+
+    const res = await change('A', 1);
+
+    expect(res.data).toEqual({ id: 'A', items: 4 });
+    expect(stored().A.items).toBe(4);
+  });
+
+  it('gives up when it is cancelled every time', async () => {
+    mockTransactionErrors = Array(50).fill('set');
+
+    const res = await change('A', 1);
+
+    expect(res.status).toBe(ResStatusEnum.error);
+    expect(mockTransactionErrors.length).toBeGreaterThan(0);
+    expect(mockDb.writes).toEqual([]);
+  });
+
+  it('does not send the change again after an error that may have come after it was applied', async () => {
+    mockTransactionErrors = ['disconnect'];
+
+    const res = await change('A', 1);
+
+    expect(res.status).toBe(ResStatusEnum.error);
+    expect(mockDb.writes).toEqual([]);
   });
 
   it('does not go below zero', async () => {

@@ -143,7 +143,6 @@ const updateVideoFolderDataAPI = async (
   folderId: string,
   name: string,
   parentId: string | false,
-  items: number,
   color: string,
 ): Promise<
   IDataResponse<{ folder: IDbFolderData; favFolders: IFavoriteFolders } | null>
@@ -152,7 +151,6 @@ const updateVideoFolderDataAPI = async (
     folderId,
     name,
     parentId,
-    items,
     color,
   });
 };

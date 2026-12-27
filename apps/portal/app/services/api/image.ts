@@ -155,7 +155,6 @@ const updateFolderDataAPI = async (
   folderId: string,
   name: string,
   parentId: string | false,
-  items: number,
   color: string,
 ): Promise<
   IDataResponse<{ folder: IDbFolderData; favFolders: IFavoriteFolders } | null>
@@ -164,7 +163,6 @@ const updateFolderDataAPI = async (
     folderId,
     name,
     parentId,
-    items,
     color,
   });
 };

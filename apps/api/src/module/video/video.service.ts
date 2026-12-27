@@ -969,6 +969,7 @@ export class VideoService {
     folderId: string,
     name: string,
     parentId: string,
+    items: number | undefined,
     color: string,
   ): Promise<
     IDataResponse<{ folder: IDbFolder; favFolders: IFavoriteFolders } | null>
@@ -1019,6 +1020,8 @@ export class VideoService {
       dbFolderRef.update({
         ...(name !== undefined ? { name: name } : {}),
         ...(parentId !== undefined ? { parentId: parentId } : {}),
+        // Without a count the stored one stays: the portal changes it on its own route.
+        ...(items !== undefined ? { items } : {}),
         ...(updated !== undefined ? { updated } : { updated }),
         ...(color !== undefined ? { color } : { color }),
       }),

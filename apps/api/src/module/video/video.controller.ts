@@ -598,13 +598,15 @@ export class VideoController {
   @UseGuards(AuthGuard)
   @Put('folder')
   async updateFolderData(@Req() req, @Body() body) {
-    // Item counts are changed only through PATCH folder/:folderId/items.
-    const { folderId, name, parentId, color } = body;
+    // The portal changes counts through PATCH folder/:folderId/items. `items` is still taken here
+    // for the browser extension, which sends the new count with this route.
+    const { folderId, name, parentId, items, color } = body;
     return await this.videoService.updateVideoFolderData(
       req.user?.id,
       folderId,
       name,
       parentId,
+      items,
       color,
     );
   }
@@ -613,7 +615,7 @@ export class VideoController {
   @Patch('folder/:folderId/items')
   async changeFolderItems(
     @Req() req,
-    @Param('folderId') folderId: string,
+    @Param('folderId', ValidateId) folderId: string,
     @Body() body: { change: number },
   ) {
     return await this.foldersSharedService.changeFolderItems(

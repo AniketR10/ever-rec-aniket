@@ -2,6 +2,8 @@ import { BadRequestException, Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { App, LogLevel } from '@slack/bolt';
 import { ResStatusEnum } from 'src/enums/ResStatusEnum';
+import { withoutRequest } from '../../common/logging/without-request';
+import { OAuthStateService } from '../shared/oauth-state.service';
 
 @Injectable()
 export class SlackBoltService {
@@ -13,7 +15,10 @@ export class SlackBoltService {
   private redirectUriPath: string = '/api/v1/slack/installation';
   private boltApp: App;
 
-  constructor(private readonly configService: ConfigService) {
+  constructor(
+    private readonly configService: ConfigService,
+    private readonly oauthStateService: OAuthStateService,
+  ) {
     this.clientId = this.configService.get<string>('SLACK_CLIENT_ID');
     this.clientSecrete = this.configService.get<string>('SLACK_CLIENT_SECRET');
     this.baseURL = this.configService.get<string>('API_BASE_URL');
@@ -24,7 +29,9 @@ export class SlackBoltService {
 
     if (this.clientId && this.clientSecrete) {
       this.boltApp = new App({
-        logLevel: LogLevel.DEBUG,
+        // Not DEBUG: that logs each request and answer of the Slack client, and with them the app's
+        // client secret, the sign-in code and the tokens a user grants.
+        logLevel: LogLevel.INFO,
         signingSecret: this.signingSecrete,
         clientId: this.clientId,
         clientSecret: this.clientSecrete,
@@ -39,8 +46,9 @@ export class SlackBoltService {
     }
   }
 
-  public async slackLoginUrl(uid: string) {
-    const sharableURL = `https://slack.com/oauth/v2/authorize?client_id=${this.clientId}&scope=channels:read,commands,groups:read,mpim:read,im:read&user_scope=channels:read,chat:write,users:read&redirect_uri=${this.oauthRedirect}&state=${uid}&type=web`;
+  public async slackLoginUrl(uid: string, binding: string) {
+    const state = await this.oauthStateService.issue(uid, 'slack', binding);
+    const sharableURL = `https://slack.com/oauth/v2/authorize?client_id=${this.clientId}&scope=channels:read,commands,groups:read,mpim:read,im:read&user_scope=channels:read,chat:write,users:read&redirect_uri=${this.oauthRedirect}&state=${state}&type=web`;
 
     return sharableURL;
   }
@@ -108,7 +116,7 @@ export class SlackBoltService {
         data: result,
       };
     } catch (error) {
-      console.log(error);
+      console.log(withoutRequest(error));
       return {
         status: ResStatusEnum.error,
         message: 'You do not have permission to send messages in this channel.',
@@ -150,7 +158,8 @@ export class SlackBoltService {
       });
       return { data: result };
     } catch (error) {
-      return error;
+      // The caller answers the request with it.
+      return withoutRequest(error);
     }
   }
 }

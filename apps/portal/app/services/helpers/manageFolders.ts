@@ -84,4 +84,13 @@ const adjustImageFolderItems = async (folderId: string, change: number) => {
   await changeFolderItems(folderId, 'image', change);
 };
 
-export { increaseFolderItems, decreaseFolderItems, adjustImageFolderItems };
+const adjustVideoFolderItems = async (folderId: string, change: number) => {
+  await changeFolderItems(folderId, 'video', change);
+};
+
+export {
+  increaseFolderItems,
+  decreaseFolderItems,
+  adjustImageFolderItems,
+  adjustVideoFolderItems,
+};

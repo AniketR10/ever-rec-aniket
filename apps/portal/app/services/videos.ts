@@ -1,5 +1,6 @@
 import { v4 as uuidv4 } from 'uuid';
-import { errorHandler } from './helpers/errors';
+import i18n from 'i18next';
+import { errorHandler, requestErrorHandler } from './helpers/errors';
 import IEditorVideo, {
   DbVideoData,
   IDbFolderData,
@@ -69,9 +70,10 @@ const uploadVideo = async (
       videoDurationFormated,
     );
 
-    editorVideo && updateMessage(id, 'Video upload successfully!', 'success');
+    editorVideo &&
+      updateMessage(id, i18n.t('toasts.videoUploadedSuccess'), 'success');
   } catch (error: any) {
-    updateMessage(id, 'Video failed  uploading!', 'error');
+    updateMessage(id, i18n.t('hooks.toasts.videoUploadFailed'), 'error');
   }
 };
 
@@ -81,10 +83,9 @@ const updateVideoData = async ({
   parentId,
   trash,
   views,
-  likes,
 }: DbVideoData): Promise<IEditorVideo | null> => {
   try {
-    return await updateVideoDataAPI(id, title, parentId, trash, likes, views);
+    return await updateVideoDataAPI(id, title, parentId, trash, views);
   } catch (error: any) {
     errorHandler(error);
   }
@@ -325,12 +326,12 @@ const uploadVideoFile = async (
     if (res.status === ResStatusEnum.error) {
       errorHandler(res);
     } else if (res.status === ResStatusEnum.success) {
-      successMessage('File loaded successfully');
+      successMessage(i18n.t('hooks.toasts.fileLoaded'));
     }
 
     getExplorerDataVideo(folderId);
   } else {
-    errorMessage('This file type is not supported.');
+    errorMessage(i18n.t('extras.fileTypeNotSupported'));
   }
 };
 
@@ -342,7 +343,17 @@ const createVideosFolder = async (
 ): Promise<void> => {
   try {
     const newId = uuidv4();
-    await createNewVideoFolderAPI(name, color, rootFolderId, newId, parentId);
+    const response = await createNewVideoFolderAPI(
+      name,
+      color,
+      rootFolderId,
+      newId,
+      parentId,
+    );
+
+    // A refusal (parent deleted in another tab, nest level too deep) is an HTTP 200 with status
+    // "error": show its message and leave the explorer as it is.
+    if (!iDataResponseParser<typeof response.data>(response)) return;
 
     await getExplorerDataVideo(parentId);
   } catch (error: any) {
@@ -443,16 +454,25 @@ const createVideoTemplate = async (url: string): Promise<Blob | null> => {
   });
 };
 
+// The API answers 400 or 404 when the item cannot be liked (a broken link, a deleted item).
 const likeVideo = async (sharedLinkId: string, isWorkspace: boolean) => {
-  const response = await likeVideoAPI(sharedLinkId, isWorkspace);
-  const data = iDataResponseParser(response);
-  return data;
+  try {
+    const response = await likeVideoAPI(sharedLinkId, isWorkspace);
+    return iDataResponseParser(response);
+  } catch (error: any) {
+    requestErrorHandler(error);
+    return null;
+  }
 };
 
 const likeVideoOwn = async (videoId: string, workspaceId?: string) => {
-  const response = await likeVideoOwnAPI(videoId, workspaceId);
-  const data = iDataResponseParser(response);
-  return data;
+  try {
+    const response = await likeVideoOwnAPI(videoId, workspaceId);
+    return iDataResponseParser(response);
+  } catch (error: any) {
+    requestErrorHandler(error);
+    return null;
+  }
 };
 
 export {

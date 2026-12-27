@@ -20,6 +20,10 @@ import { IsWorkspaceAdminGuard } from '../guards/IsWorkspaceAdmin.guard';
 import { CanAccessFolder } from '../decorators/CanAccessFolder.decorator';
 import { PermissionAccessEnum } from '../Interfaces/Workspace';
 import { FileInterceptor } from '@nestjs/platform-express';
+import {
+  UPLOAD_FILE_BYTES,
+  uploadOptions,
+} from '../../../common/multipart/upload-limits';
 import { User } from '../../auth/decorators/user.decorator';
 import { ValidateId } from '../pipes/validate-id.pipe';
 import { CreateWorkspaceDto } from '../dto/workspaces/create-workspace.dto';
@@ -41,6 +45,7 @@ export class WorkspacesController {
 
   @Get('single/:workspaceId')
   @CanAccessFolder(PermissionAccessEnum.READ)
+  @UseGuards(CanAccessWorkspaceGuard)
   async getSingleWorkspace(
     @Param('workspaceId', ValidateId) workspaceId: string,
     @Query() { folderId }: GetWorkspaceDto,
@@ -102,7 +107,12 @@ export class WorkspacesController {
 
   @Post(':workspaceId/avatar')
   @UseGuards(IsWorkspaceAdminGuard)
-  @UseInterceptors(FileInterceptor('file'))
+  @UseInterceptors(
+    FileInterceptor(
+      'file',
+      uploadOptions({ fileSize: UPLOAD_FILE_BYTES.picture }),
+    ),
+  )
   async changeWorkspaceAvatar(
     @Param('workspaceId', ValidateId) workspaceId: string,
     @UploadedFile() file: Express.Multer.File,
@@ -112,7 +122,12 @@ export class WorkspacesController {
 
   @Post(':workspaceId/thumbnail')
   @UseGuards(IsWorkspaceAdminGuard)
-  @UseInterceptors(FileInterceptor('file'))
+  @UseInterceptors(
+    FileInterceptor(
+      'file',
+      uploadOptions({ fileSize: UPLOAD_FILE_BYTES.picture }),
+    ),
+  )
   async changeWorkspaceThumbnail(
     @Param('workspaceId', ValidateId) workspaceId: string,
     @UploadedFile() file: Express.Multer.File,

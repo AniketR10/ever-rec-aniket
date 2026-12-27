@@ -4,6 +4,7 @@ import {
   changeUserEmail,
   changeUserPassword,
   deleteUser,
+  deletionRefusal,
   login,
   signOut,
   updateUserData,
@@ -28,10 +29,12 @@ import ChangeEmailModal from 'components/pagesComponents/profileScreen/ChangeEma
 import ChangeNameModal from 'components/pagesComponents/profileScreen/ChangeNameModal';
 import ChangePasswordModal from 'components/pagesComponents/profileScreen/ChangePassword';
 import DeleteAccountModal from 'components/pagesComponents/profileScreen/DeleteAccountModal';
+import ConnectedSignInMethods from 'components/pagesComponents/profileScreen/ConnectedSignInMethods';
 import { preRoutes, panelRoutes } from 'components/_routes';
 import { useRouter } from 'next/router';
 import { errorHandler } from 'app/services/helpers/errors';
 import SCHeader from 'components/shared/SCHeader/SCHeader';
+import { Button } from 'components/ui/button';
 import { BiLoaderAlt } from 'react-icons/bi';
 import { useTranslation } from 'react-i18next';
 
@@ -165,7 +168,12 @@ const Profile: React.FC = () => {
       successMessage(t('toasts.accountDeleted'));
     } catch (error: any) {
       console.log('error', error);
-      if (error.code === 'auth/user-mismatch') {
+      const refusal = deletionRefusal(error);
+      if (refusal) {
+        // The account is the admin of a workspace: the message names the workspaces, and stays up
+        // long enough to be read. Nothing was deleted, and the person stays signed in.
+        errorMessage(refusal, { long: true });
+      } else if (error.code === 'auth/user-mismatch') {
         errorHandler({ message: t('toasts.couldNotDeleteAccount') });
       } else {
         error.code !== 'auth/requires-recent-login' &&
@@ -204,14 +212,14 @@ const Profile: React.FC = () => {
                           height: avaSize - 1,
                           width: avaSize,
                         }}
-                        className="tw-bg-black/40 tw-absolute tw-rounded-full tw-flex tw-justify-center tw-item-center"
+                        className="tw-absolute tw-flex tw-items-center tw-justify-center tw-rounded-full tw-bg-[hsl(var(--overlay)/0.4)]"
                       >
                         <BiLoaderAlt
                           style={{
                             height: avaSize / 3,
                             width: avaSize / 3,
                           }}
-                          className={'tw-animate-spin tw-text-white '}
+                          className="tw-animate-spin tw-text-[hsl(var(--on-overlay))]"
                         />
                       </div>
                     )}
@@ -252,13 +260,18 @@ const Profile: React.FC = () => {
             </div>
           </div>
 
+          <ConnectedSignInMethods />
+
           <div className={styles.profileDeleteAccount}>
-            <ProfileDetail
-              title={t('page.profile.account.title')}
-              value={t('page.setting.deleteAccount')}
-              valueColor="red"
-              clicked={() => setShowDeleteAccountModal(true)}
-            />
+            <span>{t('page.profile.account.title')}</span>
+            <Button
+              variant="destructive"
+              size="sm"
+              className="tw-text-[13px]"
+              onClick={() => setShowDeleteAccountModal(true)}
+            >
+              {t('page.setting.deleteAccount')}
+            </Button>
           </div>
 
           <span className={styles.profileSignOut} onClick={signOutHandler}>

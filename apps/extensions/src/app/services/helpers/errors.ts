@@ -25,7 +25,7 @@ export const useErrorHandler = () => {
     'auth/invalid-disabled-field': 'auth/invalid-disabled-field',
     'auth/invalid-display-name': 'auth/invalid-display-name',
     'auth/invalid-dynamic-link-domain': 'auth/invalid-dynamic-link-domain',
-    'auth/invalid-email': t('ext.errors.invalidloginOrPassword'),
+    'auth/invalid-email': t('ext.errors.invalidEmailOrPassword'),
     'auth/invalid-email-verified': 'auth/invalid-email-verified',
     'auth/invalid-hash-algorithm': 'auth/invalid-hash-algorithm',
     'auth/invalid-hash-block-size': 'auth/invalid-hash-block-size',
@@ -39,7 +39,7 @@ export const useErrorHandler = () => {
     'auth/invalid-id-token': 'auth/invalid-id-token',
     'auth/invalid-last-sign-in-time': 'auth/invalid-last-sign-in-time',
     'auth/invalid-page-token': 'auth/invalid-page-token',
-    'auth/invalid-password': t('ext.errors.invalidloginOrPassword'),
+    'auth/invalid-password': t('ext.errors.invalidEmailOrPassword'),
     'auth/invalid-password-hash': 'auth/invalid-password-hash',
     'auth/invalid-password-salt': 'auth/invalid-password-salt',
     'auth/invalid-phone-number': 'auth/invalid-phone-number',
@@ -103,6 +103,18 @@ export const errorHandler = (error: any) => {
     errorMsg = customMessageErrors[error.message] || error.message;
   }
   errorMsg && errorMessage(errorMsg);
+};
+
+/**
+ * A request the API answered with an HTTP error (400, 404, ...): shows the API's own message.
+ * 401 and 403 are left to the API client, which already signs in again or shows its own message.
+ */
+export const requestErrorHandler = (error: any) => {
+  const status = error?.response?.status;
+  if (status === 401 || status === 403) return;
+
+  const message = error?.response?.data?.message;
+  errorHandler(typeof message === 'string' ? { message } : error);
 };
 
 const customMessageErrors: Record<string, string> = {

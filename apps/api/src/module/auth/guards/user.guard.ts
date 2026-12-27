@@ -7,6 +7,7 @@ import {
 import { ConfigService } from '@nestjs/config';
 import { getAuth } from 'firebase-admin/auth';
 import { HttpService } from 'nestjs-http-promise';
+import { withoutRequest } from '../../../common/logging/without-request';
 
 // TODO: This should be refactored, it is not a guard but a parser of the token, it always returns true.
 // We should use something like decorator, but they are functions and I need HttpService to use the fetch.
@@ -19,7 +20,8 @@ export class UserGuard implements CanActivate {
   ) {}
 
   async processToken(token: string, request: any): Promise<void> {
-    const user = await getAuth().verifyIdToken(token);
+    // `checkRevoked`: the token of a deleted, disabled or signed-out account gives no user.
+    const user = await getAuth().verifyIdToken(token, true);
 
     request.user = {
       id: user.uid,
@@ -67,13 +69,13 @@ export class UserGuard implements CanActivate {
 
           return true;
         } catch (e) {
-          console.log(e);
+          console.log(withoutRequest(e));
           request.user = null;
           return true;
         }
       }
 
-      console.log(e);
+      console.log(withoutRequest(e));
       request.user = null;
       return true;
     }

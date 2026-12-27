@@ -66,14 +66,12 @@ import WorkspaceItemsFolderModal from 'components/pagesComponents/_imagesScreen/
 import { useTranslation } from 'react-i18next';
 
 interface IProps {
-  ip?: string;
   isPublic?: boolean;
   isWorkspace?: boolean;
   activeWorkspace?: IWorkspace;
 }
 
 const SingleVideoPage: FC<IProps> = ({
-  ip = '',
   isPublic = false,
   isWorkspace = false,
   activeWorkspace,
@@ -285,11 +283,19 @@ const SingleVideoPage: FC<IProps> = ({
   }, [video, streamState, setUrlLink, dispatch]);
 
   useEffect(() => {
-    if (!video?.dbData || !isPublic || addedUniqueView.current) return;
+    const { id } = router.query;
+    if (
+      !video?.dbData ||
+      !isPublic ||
+      typeof id !== 'string' ||
+      addedUniqueView.current
+    )
+      return;
 
-    addUniqueView(user, ip, video.dbData as any, 'video', isPublicWorkspace);
+    // Only the share link is sent: the API knows the viewer and the address.
+    addUniqueView(id, 'video', isPublicWorkspace).catch(() => undefined);
     addedUniqueView.current = true;
-  }, [ip, isPublic, isPublicWorkspace, user, video]);
+  }, [isPublic, isPublicWorkspace, router.query, video]);
 
   useEffect(() => {
     if (showLogInNotification) return;
@@ -440,7 +446,7 @@ const SingleVideoPage: FC<IProps> = ({
     return (
       <>
         <TopMenuBar user={user} fromPage="video" />
-        <VideoNotFoundPage />;
+        <VideoNotFoundPage />
       </>
     );
   }
@@ -535,13 +541,15 @@ const SingleVideoPage: FC<IProps> = ({
           </div>
         )}
 
-        <div className={styles.videoCommentsWrapper}>
-          <VideoComments
-            userId={user?.id}
-            itemOwnerId={(isPublic ? videoOwner?.id : user?.id) || ''}
-            itemId={video?.dbData?.id || ''}
-          />
-        </div>
+        {!isWorkspace && !isPublicWorkspace && (
+          <div className={styles.videoCommentsWrapper}>
+            <VideoComments
+              userId={user?.id}
+              itemOwnerId={(isPublic ? videoOwner?.id : user?.id) || ''}
+              itemId={video?.dbData?.id || ''}
+            />
+          </div>
+        )}
       </div>
 
       <RenameItemModal
@@ -604,16 +612,25 @@ const VideoNotFoundPage = () => {
   return (
     <AppContainer>
       <Row style={{ minHeight: '85vh', marginLeft: 0, marginRight: 0 }}>
-        <Col span={24}>
-          <div className="tw-flex tw-justify-center tw-mt-8">
-            <Image src="/images/404.svg" alt="404" width={300} height={300} />
+        <Col
+          span={24}
+          className="tw-flex tw-flex-col tw-items-center tw-justify-center tw-py-12"
+        >
+          <div className="tw-flex tw-justify-center">
+            <Image
+              src="/images/404.svg"
+              alt=""
+              width={240}
+              height={240}
+              className="dark:tw-invert dark:tw-hue-rotate-180"
+            />
           </div>
           <div className="tw-flex tw-justify-center">
             <div>
-              <div className="tw-font-bold tw-text-3xl tw-text-center tw-mt-4">
+              <div className="tw-mt-6 tw-text-center tw-text-2xl tw-font-semibold tw-text-foreground">
                 {t('page.video.oops')}
               </div>
-              <div className="tw-text-lg tw-text-center tw-mt-2">
+              <div className="tw-mt-2 tw-text-center tw-text-sm tw-text-muted-foreground">
                 {t('page.video.noAccess')}
               </div>
 
@@ -622,7 +639,8 @@ const VideoNotFoundPage = () => {
                   onClick={() => {
                     router.push(preRoutes.media + panelRoutes.images);
                   }}
-                  className="tw-m-auto tw-mt-5 tw-px-10 tw-py-4"
+                  twPadding="tw-px-6"
+                  className="tw-m-auto tw-mt-6 tw-flex tw-h-10 tw-items-center tw-justify-center"
                 >
                   {t('page.video.backToPortal')}
                 </AppButton>

@@ -24,11 +24,19 @@
       "inviteLinkError": "Could not create the workspace invite link.",
       "copyError": "Could not copy.",
       "add3Chapters": "Please add at least 3 chapters.",
+      "tooManyChapters": "A video can have at most {{max}} chapters. Remove some to save.",
+      "chapterTitleTooLong": "Chapter titles can have at most {{max}} characters. Shorten the long ones to save.",
       "chaptersSaved": "Chapters saved successfully.",
       "noSourceURL": "This image doesn't have a source URL.",
       "problemDeletingVideo": "There was a problem trying to delete your video.",
       "imageDeleted": "The image has been deleted successfully!",
-      "problemDeletingImage": "There was a problem trying to delete your image."
+      "problemDeletingImage": "There was a problem trying to delete your image.",
+      "insufficientPermissions": "Insufficient permissions.",
+      "fileLoaded": "File uploaded successfully.",
+      "fileLoadedNamed": "File {{name}} uploaded successfully.",
+      "imageSaved": "Image saved.",
+      "imageSaveError": "Could not save the image.",
+      "videoUploadFailed": "Could not upload the video."
     },
     "noComments": "No comments",
     "noItemData": "No item data",
@@ -48,7 +56,7 @@
     "takingScreenshots": "taking screenshots",
     "noVideos": "No videos",
     "shared": "Shared",
-    "videosAndImages": "Videos and Images",
+    "videosAndImages": "Videos and images",
     "videoOrTranslation": "a video or screenshot",
     "videoOrTranslationImage": "Capture",
     "videoOrTranslationVideo": "Record",
@@ -65,40 +73,61 @@
   "unique": {
     "pleaseSelectOption": "Please select an option.",
     "openColor": "Open color picker",
-    "imageFolders": "Image Folders",
-    "videoFolders": "Video Folders",
-    "myItems": "My Items",
-    "deleteVideo": "Delete Video",
+    "imageFolders": "Image folders",
+    "videoFolders": "Video folders",
+    "myItems": "My items",
+    "deleteVideo": "Delete video",
     "empty": "It's empty here...",
-    "emptyItemMessage": "Add items to <1>{{workspaceName}}</1> by using the Add Image/Video button or from your image/video context menus."
+    "emptyItemMessage": "Add items to <1>{{workspaceName}}</1> by using the Add image/video button or from your image/video context menus."
   },
   "sidebar": {
     "profile": "Profile",
     "administration": "Administration"
   },
+  "everApps": {
+    "title": "Apps",
+    "switchLabel": "Switch to another Ever platform or app",
+    "add": "Add",
+    "addLabel": "Add your own apps in Ever Platform",
+    "lines": {
+      "platform": "One account for every Ever app",
+      "works": "AI agents that run your business",
+      "teams": "Work and project management",
+      "gauzy": "ERP, CRM and HR in one app",
+      "rec": "Screen capture and recording",
+      "traduora": "Translation management for teams",
+      "demand": "Commerce and on-demand marketplaces",
+      "tech": "Engineers and operated agents for hire",
+      "one": "The open platform under Ever apps",
+      "now": "The open market for time",
+      "ops": "Mission control for AI agents and teams",
+      "pay": "Payments that stream by the second",
+      "fire": "Local AI, tuned to your machine"
+    }
+  },
   "notFound": {
     "workspace": {
-      "heading": "No Workspace Found",
+      "heading": "No workspace found",
       "description": "It looks like you don't have any workspaces yet. Click the button below to create one.",
-      "button": "Create Workspace"
+      "button": "Create workspace"
     },
     "trash": {
-      "heading": "No Items in Trash",
+      "heading": "No items in Trash",
       "description": "You haven't sent any items to temporary storage for deletion yet."
     },
     "shared": {
-      "heading": "No Shared Items",
+      "heading": "No shared items",
       "description": "The items you have created and shared with others will be displayed here."
     },
     "videos": {
-      "heading": "No Videos",
+      "heading": "No videos",
       "description": "Start recording videos. Click the Record button in the extension's popup menu."
     }
   },
   "workspace": {
-    "inviteTeammates": "Invite Teammates",
-    "createWorkspace": "Create Workspace",
-    "teamsOverview": "Teams Overview",
+    "inviteTeammates": "Invite teammates",
+    "createWorkspace": "Create workspace",
+    "teamsOverview": "Teams overview",
     "joined": "have also joined this workspace.",
     "others": "{{members}} and others have also joined this workspace.",
     "useAsLogo": "Use this image as your logo, or",
@@ -108,37 +137,38 @@
     "dropFiles": "Drop the files here...",
     "logoDescription": "Upload a logo or avatar to your workspace. JPG or PNG format only. The maximum file size is 30 KB.",
     "invitedToJoin": "has invited you to join",
-    "workspaceMembers": "Workspace Members",
-    "teamMembers": "Team Members",
+    "joinWorkspaceOnRec": "workspace <1>{{workspaceName}}</1> on Rec.",
+    "workspaceMembers": "Workspace members",
+    "teamMembers": "Team members",
     "teams": "Teams",
     "team": "Team",
-    "manageTeams": "Manage Teams",
-    "createTeam": "Create Team",
-    "leaveTeam": "Leave Team",
+    "manageTeams": "Manage teams",
+    "createTeam": "Create team",
+    "leaveTeam": "Leave team",
     "noTeams": "There are no teams for this workspace.",
     "inviteTeammatesDescription": "Create a team and add members to it.",
-    "teamOwner": "Team Owner",
-    "newWorkspaceName": "New Workspace Name",
+    "teamOwner": "Team owner",
+    "newWorkspaceName": "New workspace name",
     "linkToWorkspace": "Share the link with the team.",
     "description": "Collaboration made easy with a workspace to share images and videos instantly.",
-    "addWorkspace": "Add Workspace",
+    "addWorkspace": "Add workspace",
     "enterAWorkspaceName": "Enter a workspace name",
-    "renameWorkspace": "Rename Workspace",
+    "renameWorkspace": "Rename workspace",
     "nameYourWorkspaceDescription": "Name your workspace something that represents its purpose.",
     "renamePlaceholder": "Enter a workspace name",
     "confirm": "Confirm",
     "dragAndDropImagesHereOr": "Drag & drop images here, or",
-    "browseFile": "Browse File",
+    "browseFile": "Browse file",
     "uploadThumbnailDescription": "Upload a thumbnail for your workspace. Supports JPG or PNG format only.",
-    "sendEmail": "Send Email",
-    "addEmail": "Add Email",
-    "joinNow": "Join Now",
+    "sendEmail": "Send email",
+    "addEmail": "Add email",
+    "joinNow": "Join now",
     "workspace": "workspace",
     "workspaceInviteExpired": "The workspace invite has expired.",
     "member": "member",
     "invitingCoworkers": "Start inviting coworkers and friends to your company.",
-    "createWorkspaceInvite": "Create Workspace Invite",
-    "organizationName": "Organization Name",
+    "createWorkspaceInvite": "Create workspace invite",
+    "organizationName": "Organization name",
     "changeOrganizationName": "Change the name of the organization",
     "changeOrganizationNameDescription": "Change the organization name.",
     "enterOrganizationName": "Enter organization name",
@@ -152,37 +182,37 @@
     "fileExceedsMaxSize": "The file exceeds the maximum size of 30 KB.",
     "workspacesSettings": "Workspaces - Settings",
     "noWorkspacesDescription": "It looks like you don't have any workspaces yet. Click the button below to create one.",
-    "changeWorkspaceAvatar": "Change Workspace Avatar",
-    "changeWorkspaceThumbnail": "Change Workspace Thumbnail",
-    "copyInviteLink": "Copy Invite Link",
+    "changeWorkspaceAvatar": "Change workspace avatar",
+    "changeWorkspaceThumbnail": "Change workspace thumbnail",
+    "copyInviteLink": "Copy invite link",
     "members": "member(s)",
     "membersWithLength": "{{length}} member(s)",
-    "leaveWorkspace": "Leave Workspace",
-    "deleteWorkspace": "Delete Workspace"
+    "leaveWorkspace": "Leave workspace",
+    "deleteWorkspace": "Delete workspace"
   },
   "header": {
-    "searchFiles": "Search files...",
-    "help": "Help Center",
-    "helpSoon": "Help Center coming soon!",
+    "searchFiles": "Search files",
+    "help": "Help center",
+    "helpSoon": "Help center coming soon",
     "notifications": "Notifications",
-    "notificationsSoon": "Notifications coming soon!",
-    "companySettings": "Company Settings",
+    "notificationsSoon": "Notifications coming soon",
+    "companySettings": "Company settings",
     "user": {
-      "addNewCompany": "Add New Company",
-      "installChrome": "Install Chrome Extension",
-      "availableSoon": "Available in the Chrome Web Store soon!",
-      "signout": "Sign Out"
+      "addNewCompany": "Add new company",
+      "installChrome": "Install Chrome extension",
+      "availableSoon": "Available in the Chrome Web Store soon",
+      "signout": "Sign out"
     }
   },
   "common": {
-    "memberPermissions": "Member Permissions",
-    "teamPermissions": "Team Permissions",
+    "memberPermissions": "Member permissions",
+    "teamPermissions": "Team permissions",
     "edit": "Edit",
-    "goBack": "Go Back",
+    "goBack": "Go back",
     "no": "No",
     "pin": "Pin",
-    "extension": "Extension",
-    "finished": "Finished!",
+    "extension": "extension",
+    "finished": "finished!",
     "setup": "Setup",
     "send": "Send",
     "email": "Email",
@@ -195,7 +225,7 @@
     "manage": "Manage",
     "comment": "Comment",
     "comments": "Comments",
-    "saveChanges": "Save Changes",
+    "saveChanges": "Save changes",
     "at": "At",
     "share": "Share",
     "login": "Login",
@@ -209,11 +239,11 @@
     "close": "Close",
     "save": "Save",
     "user": "User",
-    "filterByTeam": "Filter by Team:",
-    "noFilter": "No Filter",
+    "filterByTeam": "Filter by team:",
+    "noFilter": "No filter",
     "cancel": "Cancel",
-    "sendEmail": "Send Email",
-    "addMessage": "Add Message",
+    "sendEmail": "Send email",
+    "addMessage": "Add message",
     "typeMessage": "Type your message here",
     "sort": "Sort",
     "date": "Date",
@@ -222,40 +252,40 @@
     "oldest": "Oldest",
     "donthaveFolder": "You don't have any folders.",
     "workspace": "Workspace",
-    "addWorkspace": "Add Workspace",
-    "manageWorkspace": "Manage Workspace",
-    "myImages": "My Images",
-    "myVideos": "My Videos",
+    "addWorkspace": "Add workspace",
+    "manageWorkspace": "Manage workspace",
+    "myImages": "My images",
+    "myVideos": "My videos",
     "videos": "Videos",
     "folders": "Folders",
     "images": "Images",
-    "newFolder": "New Folder",
-    "newImageFile": "New Image File",
-    "newVideoFile": "New Video File",
+    "newFolder": "New folder",
+    "newImageFile": "New image file",
+    "newVideoFile": "New video file",
     "folderActions": {
-      "addToFavorites": "Add to Favorites",
-      "removeFavorites": "Remove from Favorites",
-      "editPermission": "Edit Permissions",
-      "changeFolderName": "Change Folder Name",
-      "deleteFolder": "Delete Folder",
-      "changeFolderColor": "Change Folder Color"
+      "addToFavorites": "Add to favorites",
+      "removeFavorites": "Remove from favorites",
+      "editPermission": "Edit permissions",
+      "changeFolderName": "Change folder name",
+      "deleteFolder": "Delete folder",
+      "changeFolderColor": "Change folder color"
     },
     "fileActions": {
-      "createTrelloCard": "Create Trello Card",
-      "createJiraIssue": "Create Jira Issue",
+      "createTrelloCard": "Create Trello card",
+      "createJiraIssue": "Create Jira issue",
       "shareOnSlack": "Share on Slack",
       "shareOnWhatsApp": "Share on WhatsApp",
-      "moveToWorkspace": "Move to Workspace",
+      "moveToWorkspace": "Move to workspace",
       "download": "Download",
       "restore": "Restore",
-      "shareLink": "Share Link",
+      "shareLink": "Share link",
       "move": "Move",
-      "editPermission": "Edit Permissions",
+      "editPermission": "Edit permissions",
       "delete": "Delete"
     },
     "bulkActions": {
-      "selectAll": "Select All",
-      "selectNone": "Select None",
+      "selectAll": "Select all",
+      "selectNone": "Select none",
       "download": "Download",
       "restore": "Restore",
       "move": "Move",
@@ -267,17 +297,264 @@
     }
   },
   "navigation": {
-    "myImages": "My Images",
-    "myVideos": "My Videos",
-    "sharedByMe": "Shared by Me",
+    "myImages": "My images",
+    "myVideos": "My videos",
+    "sharedByMe": "Shared by me",
     "starred": "Starred",
     "integrations": "Integrations",
     "bin": "Trash",
     "back": "Back",
-    "profileSettings": "Profile Settings",
-    "companyProfile": "Company Profile"
+    "profileSettings": "Profile settings",
+    "everPlatform": "Ever Platform",
+    "companyProfile": "Company profile"
   },
   "page": {
+    "dataExport": {
+      "title": "Your data export",
+      "lead": "The export of this account that you asked for on app.ever.co. It holds:",
+      "contents": {
+        "profile": "its profile",
+        "identities": "its Ever ID links",
+        "workspaces": "its workspaces",
+        "media": "the list of its own images and videos (titles and dates, no files)"
+      },
+      "access": "Only this account can download it, for 7 days after it was made.",
+      "unavailableTitle": "This export is not available",
+      "unavailable": "It was made for another account, it is older than 7 days, or the link is not complete. Sign in with the account you asked for, or ask for a new export on app.ever.co.",
+      "download": "Download (JSON)"
+    },
+    "everPlatform": {
+      "title": "Ever Platform",
+      "loading": "Loading…",
+      "unavailable": "This page is not available.",
+      "statistics": {
+        "title": "Anonymous usage statistics",
+        "description": "This installation sends counts and feature flags only, never names, e-mails or files. You can turn it off here or with EVER_STATS_ENABLED=false.",
+        "docs": "What is sent, and how to verify it",
+        "toggle": "Send anonymous usage statistics",
+        "turnedOn": "Anonymous usage statistics are on.",
+        "turnedOff": "Anonymous usage statistics are off: nothing is sent.",
+        "cloudManaged": "Managed by Ever Cloud",
+        "stateOn": "On",
+        "stateOff": "Off",
+        "reason": {
+          "env": "set by the server configuration",
+          "ui": "switched off in Settings",
+          "cloud-managed": "managed by Ever Cloud"
+        },
+        "nextSend": "Next report",
+        "lastSent": "Last report sent",
+        "instanceId": "Instance id",
+        "keyId": "Statistics key id",
+        "installSource": "Install source",
+        "country": "Country",
+        "keyUnreadable": "The statistics key of this installation cannot be read (REC_JWT_SECRET changed?): nothing is sent until you reset the instance identity.",
+        "sendNow": "Send now",
+        "sent": "Done: see the last payload below.",
+        "recount": "Recount now",
+        "recountStarted": "Recount started; the counts update in a few minutes.",
+        "reset": "Reset instance identity",
+        "resetTitle": "Reset the instance identity?",
+        "resetConfirm": "This installation gets a new random instance id and a new statistics key, and the list of past reports is cleared. Ever Platform will see it as a new installation.",
+        "resetDone": "The instance identity was reset.",
+        "resetHint": "Ever Platform knows this instance id with another key: reset the instance identity.",
+        "whatIsSent": "What is sent",
+        "lastPayload": "Last payload",
+        "noReport": "No report has been sent yet."
+      },
+      "errors": {
+        "generic": "That did not work. Please try again.",
+        "stats_disabled": "Anonymous usage statistics are switched off: nothing was sent.",
+        "rate_limited": "Send now can be used once every 10 minutes.",
+        "cloud_managed": "Managed by Ever Cloud: this switch cannot be changed here.",
+        "no_destination": "The statistics address of this server cannot be used: nothing was sent.",
+        "busy": "Another report is being sent right now. Try again in a few minutes.",
+        "refused_until_upgrade": "Ever Platform does not accept the reports of this version: nothing is sent until Rec is upgraded."
+      },
+      "tabs": {
+        "statistics": "Statistics",
+        "connection": "Connection",
+        "link": "Organization link",
+        "integrations": "Integrations & data",
+        "managed": "Maintenance operations",
+        "audit": "Audit"
+      },
+      "connect": {
+        "docs": "What is sent, when, and how to verify it",
+        "operatedByCloud": "Operated by Ever Cloud",
+        "refresh": "Refresh",
+        "refreshed": "Refreshed.",
+        "retry": "Try again",
+        "noWorkspace": "You do not administer any workspace yet. The admin of a workspace links it to an Ever organization here.",
+        "status": {
+          "not_connected": "Not connected",
+          "active": "Connected",
+          "pending_approval": "Waiting for approval in app.ever.co",
+          "revoked": "Revoked in Ever Platform",
+          "disconnected": "Disconnected"
+        },
+        "connection": {
+          "title": "Connect this installation to Ever Platform",
+          "description": "Connect with a code from app.ever.co: workspaces can then be linked to an Ever organization (ever.co/<handle>), and the organization can enable integrations after a recorded consent. Nothing is sent until you connect, and Ever Rec keeps working the same whatever happens to the connection.",
+          "code": "Connect code",
+          "workspace": "First workspace to link (one you administer)",
+          "whatIsSent": "Connecting sends:",
+          "sentProduct": "the product (Ever Rec) and its version ({{version}})",
+          "sentInstallSource": "how it was installed ({{source}})",
+          "sentWorkspace": "the id and name of the workspace you pick",
+          "sentKey": "the public key of this installation's connection key",
+          "notSent": "No address of this installation, no user, no e-mail and no file is sent.",
+          "connect": "Connect this installation",
+          "connected": "Connected.",
+          "status": "Status",
+          "platform": "Ever Platform",
+          "instanceId": "Installation id in Ever Platform",
+          "keyId": "Connection key id",
+          "lastHeartbeat": "Last heartbeat",
+          "linkedWorkspaces": "Linked workspaces",
+          "publicUrl": "Public address of this installation",
+          "publicUrlHint": "Sent only after the organization enabled \"Installation address\" in app.ever.co.",
+          "savePublicUrl": "Save address",
+          "publicUrlSaved": "The address was saved and sent.",
+          "rotate": "Rotate connection key",
+          "rotateTitle": "Rotate the connection key?",
+          "rotateConfirm": "A new connection key is created and used once Ever Platform accepted it. The anonymous usage statistics are not affected.",
+          "rotated": "The connection key was rotated.",
+          "disconnect": "Disconnect",
+          "disconnectTitle": "Disconnect from Ever Platform?",
+          "disconnectConfirm": "Ever Platform is told, then every integration is switched off, every workspace link is ended and the entitlements are deleted here. Ever Rec itself and the anonymous usage statistics are not affected. You can connect again with a new code.",
+          "disconnected": "Disconnected."
+        },
+        "link": {
+          "description": "Link this workspace to its Ever organization with a link code from app.ever.co.",
+          "notConnected": "This installation is not connected to Ever Platform: its operator connects it first.",
+          "link": "Link workspace",
+          "linked": "The workspace is linked.",
+          "sameOrg": "The workspace is linked. Another workspace of this installation is linked to the same organization.",
+          "state": "State",
+          "plan": "Plan",
+          "linkedAt": "Linked",
+          "states": {
+            "active": "Linked",
+            "suspended": "Suspended by Ever Platform",
+            "orphaned": "Orphaned",
+            "unlinked": "Unlinked"
+          },
+          "unlink": "Unlink",
+          "unlinkTitle": "Unlink this workspace?",
+          "unlinkConfirm": "Ever Platform is told, and the integrations of this link stop. The workspace and its content stay as they are.",
+          "unlinked": "The workspace is unlinked."
+        },
+        "ladder": {
+          "grace": "Entitlements could not be refreshed since {{date}}. Ever Platform features keep working for now.",
+          "paused": "Ever Platform features are paused: the entitlements could not be refreshed for more than 30 days. Ever Rec itself keeps working.",
+          "revoked": "Ever Platform revoked this installation. Ever Rec itself keeps working.",
+          "reconnect": "Reconnect to Ever Platform"
+        },
+        "integrations": {
+          "description": "Nothing is enabled here: each integration is enabled by the organization in app.ever.co, after a recorded consent, and can be switched off here at any time.",
+          "showScope": "Show scope",
+          "enable": "Enable…",
+          "openConsent": "Open the consent screen in app.ever.co",
+          "disable": "Disable",
+          "accept": "Accept",
+          "decline": "Decline",
+          "allowed": "Allowed for every workspace",
+          "deniedByEnv": "Denied by the server configuration",
+          "pendingRevoke": "Switched off here; Ever Platform is told as soon as it can be reached.",
+          "states": {
+            "available": "Available",
+            "enabled": "Enabled",
+            "disabled": "Disabled",
+            "revoked": "Revoked",
+            "revoked_remote": "Revoked in app.ever.co",
+            "denied_by_policy": "Denied by policy",
+            "pending_operator": "Waiting for the operator",
+            "declined": "Declined",
+            "coming_soon": "Coming soon",
+            "not_available": "Not available"
+          },
+          "consentState": {
+            "denied_by_policy": "This integration is denied by the policy of this installation.",
+            "coming_soon": "This integration is not available yet.",
+            "not_connected": "This installation is not connected to Ever Platform."
+          },
+          "directions": {
+            "to_ever": "Sent to Ever Platform",
+            "from_ever": "Received from Ever Platform"
+          },
+          "scope": {
+            "field": "Data",
+            "direction": "Direction",
+            "frequency": "When",
+            "purpose": "Why",
+            "retention": "Kept"
+          }
+        },
+        "audit": {
+          "empty": "Nothing recorded yet.",
+          "at": "When",
+          "action": "What",
+          "actor": "Who",
+          "details": "Details",
+          "more": "Load more"
+        },
+        "errors": {
+          "invalid_connect_code": "A connect code reads EVC-XXXX-XXXX-XXXX.",
+          "invalid_link_code": "A link code reads EVL-XXXX-XXXX-XXXX.",
+          "already_connected": "This installation is already connected.",
+          "already_linked": "This workspace is already linked.",
+          "not_connected": "This installation is not connected to Ever Platform.",
+          "not_linked": "This workspace is not linked.",
+          "not_workspace_admin": "Pick a workspace you administer.",
+          "at_rest_key_default": "Set your own REC_JWT_SECRET first: the connection key is stored encrypted with a key derived from it.",
+          "no_platform_url": "The Ever Platform address of this server (EVER_PLATFORM_API_URL) cannot be used.",
+          "consent_required": "The address is sent only after the organization enabled \"Installation address\" in app.ever.co.",
+          "invalid_url": "Enter an https address without credentials, query or fragment.",
+          "denied_by_env": "The server configuration (EVER_CONNECT_INTEGRATIONS_DENY) denies this integration.",
+          "denied_by_policy": "This integration is denied by the policy of this installation.",
+          "not_pending_operator": "This integration is not waiting for the operator.",
+          "invalid_managed": "Check the kinds, the window (HH:MM, UTC) and the backup directory (an absolute path).",
+          "connect_code_refused": "Ever Platform did not accept this connect code (unknown, already used or expired). Create a new one in app.ever.co.",
+          "entitlement_unverified": "Ever Platform sent a document that does not verify, so nothing was stored. Try again later.",
+          "platform_unavailable": "Ever Platform is not available right now. Try again later.",
+          "platform_unreachable": "Ever Platform cannot be reached from this server. Check its outbound connection and try again.",
+          "platform_timeout": "Ever Platform did not answer in time. Try again later.",
+          "platform_rate_limited": "Ever Platform asks this server to wait before the next request. Try again later.",
+          "platform_refused": "Ever Platform refused the request.",
+          "platform_keys_unverified": "The signing keys of Ever Platform do not verify, so nothing was stored. Try again later.",
+          "platform_answer_too_large": "Ever Platform sent an answer that is too large. Try again later.",
+          "platform_egress_refused": "This server did not follow an address outside Ever Platform. Try again later.",
+          "connection_revoked": "Ever Platform revoked the connection of this installation. Connect again with a new code.",
+          "rate_limited": "Too many requests. Try again in a minute."
+        },
+        "managed": {
+          "description": "An owner of the linked organization can ask from app.ever.co for a health report, a backup or a check of the last backup. Nothing runs unless the organization enabled \"Maintenance operations\" in app.ever.co and you opt in here, for the kinds you allow, in your window. Updates are not run from here.",
+          "optIn": "Allow maintenance operations requested from app.ever.co",
+          "window": "Window",
+          "backupDir": "Backup directory (an absolute path on this server)",
+          "backupDirSet": "Set (not shown); type a new path to change it",
+          "whatTheyGet": "Ever Platform receives the status, the version and sizes only: never a path, a file name or any data.",
+          "save": "Save",
+          "saved": "Saved.",
+          "kinds": {
+            "health_report": "Health report",
+            "backup": "Backup",
+            "restore_check": "Check the last backup",
+            "update": "Update"
+          },
+          "days": {
+            "0": "Sun",
+            "1": "Mon",
+            "2": "Tue",
+            "3": "Wed",
+            "4": "Thu",
+            "5": "Fri",
+            "6": "Sat"
+          }
+        }
+      }
+    },
     "install": {
       "completedGuide": "You have completed this guide!",
       "clickRightSideExtension": "Click the extension icon on the right side of the address bar to start using this tool.",
@@ -302,36 +579,38 @@
       "uploadThumbnailWorkspace": "Upload a thumbnail to your workspace. Supports JPG or PNG format only.",
       "views": "views",
       "unique": "unique",
-      "uploadImages": "Upload Images",
+      "uploadImages": "Upload images",
       "user": "user",
       "no": "No",
-      "viewInsights": "View Insights",
+      "viewInsights": "View insights",
       "manage": "Manage",
       "goto": "Go to",
-      "currentlySavedIn": "Currently saved in My Images",
+      "currentlySavedIn": "Currently saved in My images",
       "currentlySavedInOnly": "Currently saved in <strong>{{currentlySavedIn}}</strong>.",
-      "moveToFolder": "Move to Folder",
-      "selectFolder": "Select Folder",
+      "moveToFolder": "Move to folder",
+      "selectFolder": "Select folder",
       "move": "Move",
-      "openVideo": "Open Video",
+      "openVideo": "Open video",
       "cancel": "Cancel",
       "download": "Download",
       "annotate": "Annotate",
       "more": "More",
       "downloadAsPDF": "Download as PDF",
-      "shareYourImage": "Share Your Image",
+      "shareYourImage": "Share your image",
       "shareYourVideo": "Share your video:",
-      "copyToClipboard": "Copy to Clipboard",
-      "generateShareableLink": "Generate a Shareable Link",
+      "copyToClipboard": "Copy to clipboard",
+      "generateShareableLink": "Generate a shareable link",
       "shareableLink": "Shareable link:",
+      "copyEmbedCode": "Copy embed code",
+      "embedCodeCopied": "Embed code copied",
       "remove": "Remove",
       "copy": "Copy",
       "processing": "Processing...",
-      "openImage": "Open Image",
-      "shareYourLink": "Share Your Image",
+      "openImage": "Open image",
+      "shareYourLink": "Share your image",
       "email": "Email",
-      "deleteImage": "Delete Image",
-      "saveToCloud": "Save to Cloud",
+      "deleteImage": "Delete image",
+      "saveToCloud": "Save to cloud",
       "saveTo": "Save to...",
       "googleDrive": "Google Drive",
       "dropbox": "Dropbox",
@@ -344,10 +623,13 @@
       "editANewTitle": "Edit a new item title",
       "oops": "Whoops!",
       "noAccess": "You don't have access to this item anymore.",
-      "backToPortal": "Back to Portal",
+      "backToPortal": "Back to portal",
       "chaptersDes": "Here, you can check and jump to different chapters of this video.",
       "editBrackets": "(edited)",
-      "addChapter": "Add Chapter",
+      "addChapter": "Add chapter",
+      "copyChapters": "Copy chapters as timestamps",
+      "chaptersCopied": "Chapters copied",
+      "chaptersCopyError": "Could not copy the chapters.",
       "chapterContentPlaceholder": "Type your chapter content here...",
       "chapterIsFirst": "(e.g., Introduction)",
       "chaptersSection": {
@@ -355,7 +637,7 @@
         "description": "Here, you can create and jump to different chapters of your video.",
         "timestampLabel": "00:00",
         "chapterNamePlaceholder": "Type your chapter name here",
-        "addChapterButton": "Add Chapter at 00:00"
+        "addChapterButton": "Add chapter at 00:00"
       },
       "pleaseFillThisField": "Please fill out this field.",
       "caveatsUsingChapters": "Caveats for using chapters:",
@@ -365,23 +647,23 @@
       "chapters": "chapters",
       "minimumlengthof": "The minimum length for a chapter is ",
       "seconds": "seconds",
-      "addchapterdescription": "To add a new chapter, move the video progress bar and click the 'Add Chapter' button.",
-      "chaptersDisabledDescription": "Your setting for showing chapters is disabled. Your chapters will not be shown if you share this video. To enable it, please go to More Options in the Manage tab.",
+      "addchapterdescription": "To add a new chapter, move the video progress bar and click the 'Add chapter' button.",
+      "chaptersDisabledDescription": "Your setting for showing chapters is disabled. Your chapters will not be shown if you share this video. To enable it, please go to More options in the Manage tab.",
       "chaptersCriteriaDescription": "Your video does not meet the chapters criteria because it is too short. The minimum required video length is {{length}} seconds.",
       "statsSection": {
         "views": "No views",
         "likes": "No likes"
       },
       "actionsSection": {
-        "editTitle": "Edit Title",
+        "editTitle": "Edit title",
         "download": "Download",
         "share": "Share",
         "enable": "Enable",
         "disable": "Disable",
         "chapters": "Chapters",
-        "chaptersToggle": "{{action}} Chapters",
-        "changeFolder": "Change Folder",
-        "deleteVideo": "Delete Video"
+        "chaptersToggle": "{{action}} chapters",
+        "changeFolder": "Change folder",
+        "deleteVideo": "Delete video"
       },
       "commentsSection": {
         "placeholder": "Add a comment..."
@@ -389,21 +671,21 @@
     },
     "trashed": {
       "title": "Trash",
-      "recentlyDeleted": "Recently Deleted",
+      "recentlyDeleted": "Recently deleted",
       "actions": {
-        "deleteAll": "Delete All",
-        "restoreAll": "Restore All"
+        "deleteAll": "Delete all",
+        "restoreAll": "Restore all"
       },
       "dialog": {
         "deleteAll": {
           "message": "Do you want to delete all items forever?",
           "cancel": "Cancel",
-          "deleteAll": "Delete All"
+          "deleteAll": "Delete all"
         },
         "restoreAll": {
           "message": "Do you want to restore all items?",
           "cancel": "Cancel",
-          "restoreAll": "Restore All"
+          "restoreAll": "Restore all"
         }
       }
     },
@@ -416,7 +698,7 @@
       "connectedTo": "Connected to:",
       "pageTitle": "Integrations",
       "googleDrive": {
-        "title": "Google Drive Integration",
+        "title": "Google Drive integration",
         "description": "You can connect your Google Drive account to save screenshots and videos captured by Rec.",
         "buttonText": "Continue with Google Drive",
         "disconnectGoogleDrive": "Disconnect from Google Drive",
@@ -424,7 +706,7 @@
         "disconnectErrorDescription": "Are you sure you want to disable the Google Drive integration? By disconnecting, you won't be able to sync your screenshots."
       },
       "dropbox": {
-        "title": "Dropbox Service",
+        "title": "Dropbox service",
         "description": "You can connect your Dropbox account to save screenshots captured by Rec.",
         "buttonText": "Continue with Dropbox",
         "disconnectDropbox": "Disconnect from Dropbox",
@@ -433,7 +715,7 @@
         "connectDropbox": "You can connect your Dropbox account to save screenshots captured by Rec."
       },
       "jira": {
-        "title": "Jira Service",
+        "title": "Jira service",
         "description": "You can connect your Jira account to add new tickets and upload screenshots captured by Rec.",
         "buttonText": "Continue with Jira",
         "disconnectErrorTitle": "Disconnect from Jira account?",
@@ -441,7 +723,7 @@
         "disconnectFromJira": "Disconnect from Jira"
       },
       "slack": {
-        "title": "Slack Integration",
+        "title": "Slack integration",
         "description": "You are successfully connected to Slack. Now you can share your screenshots with your workspace.",
         "buttonText": "Connect with Slack",
         "signedWorkspace": "You're signed in to the Slack workspace:",
@@ -453,7 +735,7 @@
         "disconnectErrorDescription": "Are you sure you want to disable the Slack integration? By disconnecting, you won't be able to share your screenshots and videos."
       },
       "trello": {
-        "title": "Trello Service",
+        "title": "Trello service",
         "description": "You can connect your Trello account to add new tickets and upload screenshots captured by Rec.",
         "buttonText": "Continue with Trello",
         "disconnectTrello": "Disconnect from Trello",
@@ -471,45 +753,45 @@
       "newPassword": "Enter new password",
       "passwordValidation": "Must contain at least eight characters and one number.",
       "newName": "Enter new name",
-      "emailAddress": "Email Address",
+      "emailAddress": "Email address",
       "back": "Back",
       "settings": {
-        "title": "Profile Settings",
+        "title": "Profile settings",
         "name": "Name",
         "email": "Email",
         "password": "Password"
       },
       "recentFiles": {
-        "title": "Recent Files",
+        "title": "Recent files",
         "emptyState": "Recent files is coming soon..."
       },
       "account": {
         "title": "Account",
-        "deleteAccount": "Delete Account",
-        "signOut": "Sign Out"
+        "deleteAccount": "Delete account",
+        "signOut": "Sign out"
       },
       "nameModal": {
         "name": "Name",
         "currentName": "Current name:",
-        "dontChange": "Don't Change",
-        "saveChanges": "Save Changes"
+        "dontChange": "Don't change",
+        "saveChanges": "Save changes"
       },
       "deleteAccountModal": {
         "message": "Are you sure you want to delete your Rec account? Deleting your <1>{{email}}</1> account will permanently remove all your associated data, such as images, videos, folders, and creative spaces, including any content you have shared with others. This action cannot be undone.",
         "privacy": "For more information about how we treat your data, please see our Privacy Policy.",
         "confirm": "To confirm, please type 'delete my account' below.",
-        "permanentlyDeleteAccount": "Permanently Delete Account",
+        "permanentlyDeleteAccount": "Permanently delete account",
         "currentPassword": "Current password:",
         "enterPassword": "Enter password",
         "next": "Next",
-        "dontChange": "Don't Change"
+        "dontChange": "Don't change"
       }
     },
     "auth": {
       "error": {
         "resetLinkExpired": "Your reset link has already been used or has expired.",
         "pleaseTryAgain": "Please try again!",
-        "backToLogin": "Back to Log In",
+        "backToLogin": "Back to log in",
         "enterEmail": "Please enter an email.",
         "emailIncorrect": "Please enter a valid email address.",
         "enterName": "Please enter a name.",
@@ -520,42 +802,81 @@
       },
       "common": {
         "sign": "Sign",
-        "in": "In",
-        "email": "Email Address",
-        "login": "Log In",
-        "sendEmail": "Send Email",
+        "in": "in",
+        "email": "Email address",
+        "login": "Log in",
+        "sendEmail": "Send email",
         "googleRequire": "Please sign in with your Google account to continue.",
         "existingAccount": "Already have an account?",
-        "createAccount": "Create an Account",
+        "createAccount": "Create an account",
         "password": "Password",
-        "confirmPassword": "Confirm Password"
+        "confirmPassword": "Confirm password"
       },
       "login": {
-        "welcomeTitle": "Hello, Welcome!",
+        "welcomeTitle": "Hello, welcome!",
         "welcomeSubtitle": "We are glad you are here!",
         "welcomeDescription": "To use our cloud-based services for sharing and saving your screenshots, please sign in to continue.",
         "rememberMe": "Remember me",
-        "forgotPassword": "Forgot Password?",
+        "forgotPassword": "Forgot password?",
         "signInWithEmail": "Sign in with email",
-        "createAccount": "Create an Account",
+        "createAccount": "Create an account",
         "forgotPasswordLink": "I forgot my password"
       },
       "resetPassword": {
-        "title": "Reset Your Password",
-        "sendEmail": "Send Email",
+        "title": "Reset your password",
+        "sendEmail": "Send email",
         "signInAs": "Sign in as <1>{{name}}</1> <2>{{email}}</2>"
       },
       "newPassword": {
-        "newPassword": "New Password *",
-        "newPasswordColon": "New Password:",
-        "newPasswordConfirm": "Confirm New Password *",
-        "setNewPassword": "Set New Password"
+        "newPassword": "New password *",
+        "newPasswordColon": "New password:",
+        "newPasswordConfirm": "Confirm new password *",
+        "setNewPassword": "Set new password"
+      },
+      "everId": {
+        "continue": "Continue with Ever ID",
+        "createAccountTitle": "Create your Ever Rec account",
+        "createAccountIntro": "You will sign in to this account with your Ever ID. Check your details, accept the terms and confirm.",
+        "name": "Name",
+        "email": "E-mail",
+        "create": "Create account",
+        "cancel": "Cancel",
+        "errors": {
+          "generic": "Ever ID sign-in did not work. Please try again.",
+          "invalid_state": "This sign-in took too long or was already used. Please try again.",
+          "token_invalid": "Your Ever ID sign-in could not be verified. Please try again.",
+          "email_unverified": "Please verify your e-mail address in Ever ID first, then try again.",
+          "reauth_required": "Please sign in to Ever ID again to connect it to this account.",
+          "account_exists": "An Ever Rec account with this e-mail already exists. Sign in the usual way, then connect Ever ID in Settings.",
+          "signup_disabled": "New accounts cannot be created with Ever ID here. Create an account with your e-mail first, then connect Ever ID in Settings.",
+          "provider_error": "Ever ID cannot be reached right now. Please try again later.",
+          "pending_expired": "This confirmation has expired. Please start again.",
+          "invalid_code": "This sign-in link has expired. Please sign in again.",
+          "subject_linked": "This Ever ID is already connected to another Ever Rec account.",
+          "last_sign_in_method": "Ever ID is the only way to sign in to this account. Set a password first, then disconnect it.",
+          "wrong_account": "This confirmation belongs to another account.",
+          "rate_limited": "Too many attempts. Please wait a minute and try again."
+        },
+        "settings": {
+          "title": "Connected sign-in methods",
+          "description": "Sign in to Ever Rec with your Ever ID.",
+          "connect": "Connect Ever ID",
+          "disconnect": "Disconnect",
+          "connectedAs": "Ever ID: {{email}}",
+          "none": "No Ever ID is connected to this account.",
+          "confirmTitle": "Connect this Ever ID to your account?",
+          "accountEmail": "Your Ever Rec account",
+          "everIdEmail": "Your Ever ID",
+          "confirm": "Connect",
+          "connected": "Ever ID connected.",
+          "disconnected": "Ever ID disconnected."
+        }
       }
     },
     "register": {
       "title": "Register",
       "fields": {
-        "fullName": "Full Name"
+        "fullName": "Full name"
       },
       "terms": {
         "agree": "Agree to the ",
@@ -564,37 +885,37 @@
         "privacy": "Privacy Policy"
       },
       "continueOptions": {
-        "title": "Or Continue with",
-        "adminSignIn": "Sign in as Admin",
-        "playerSubmit": "Submit it by Player at ease"
+        "title": "Or continue with",
+        "adminSignIn": "Sign in as admin",
+        "playerSubmit": "Submit it by player at ease"
       }
     },
     "whatsNew": {
-      "sectionTitle": "What's New",
+      "sectionTitle": "What's new",
       "features": {
         "videoSave": {
-          "title": "See New Features",
+          "title": "See new features",
           "date": "May 15, 2022",
           "description": "You can now save videos as GIF animations. Create funny memes to share with your friends."
         },
         "newToolFeatures": {
-          "title": "We Added New Tool Features",
+          "title": "We added new tool features",
           "date": "May 15, 2022",
           "description": "You can now easily add text to your images, change border colors, adjust text alignment, and more!"
         },
         "chromeExtension": {
           "title": "Add to Chrome",
-          "subtitle": "Save and Collaborate",
+          "subtitle": "Save and collaborate",
           "date": "Dec 7, 2022",
           "description": "Save files to your preferred format and platform. Share with a single click."
         },
         "folderOrganization": {
-          "title": "Move to Folder",
+          "title": "Move to folder",
           "date": "May 15, 2022",
           "description": "You can now organize your screenshot images into folders for easy access later."
         },
         "pinToolbar": {
-          "title": "Pin Toolbar",
+          "title": "Pin toolbar",
           "date": "Dec 7, 2022",
           "description": "Dock our moveable toolbar on either side of the screen, or float it around any area of the screen."
         },
@@ -604,11 +925,11 @@
           "description": "Allows you to easily trim and cut your recordings."
         }
       },
-      "ctaFindOutMore": "Find Out More",
-      "ctaReadMore": "Read More"
+      "ctaFindOutMore": "Find out more",
+      "ctaReadMore": "Read more"
     },
     "setting": {
-      "deleteAccount": "Delete Account",
+      "deleteAccount": "Delete account",
       "accountToBeRemoved": "Please select the account to be removed.",
       "passwordBeforeRemove": "Please enter your password before removing your account.",
       "reEnterCredentials": "Re-enter your credentials to continue."
@@ -616,46 +937,93 @@
     "preference": {
       "saving": "Saving",
       "preferences": "Preferences",
-      "downloadAs": "Download Screenshot As",
+      "downloadAs": "Download screenshot as",
       "alwaysGetLink": "Always get shareable links for screenshots uploaded to Google Drive.",
       "saveEachFile": "Ask where to save each file before downloading.",
       "saveEachFileDescription": "Note: To use this feature, you need to allow the extension to manage downloads when the permission request window pops up. Also, only when this option is turned on can you specify a default subfolder to save screenshots to your local disk. It defaults to the Downloads folder if you don’t specify a subfolder.",
       "addDateAndUrl": "Add date and URL to the top of a screenshot."
+    },
+    "everConnect": {
+      "provision": {
+        "title": "Create your Ever Rec workspace",
+        "loading": "Checking the link from app.ever.co…",
+        "missing": "This link is incomplete. Start again from app.ever.co.",
+        "question": "Create workspace {{name}} linked to ever.co/{{handle}} in Ever Rec?",
+        "create": "Create",
+        "decline": "Decline",
+        "signInHint": "Sign in with the same Ever ID you used on app.ever.co to create the workspace.",
+        "continueWithEverId": "Continue with Ever ID",
+        "mismatch": "Sign in with the same Ever ID you used on app.ever.co.",
+        "created": "Your workspace is ready.",
+        "declined": "Nothing was created.",
+        "errors": {
+          "generic": "That did not work. Please try again from app.ever.co.",
+          "intent_expired": "This link has expired. Start again from app.ever.co.",
+          "intent_consumed": "This link was already used.",
+          "invalid_intent": "This link is not valid. Start again from app.ever.co.",
+          "wrong_audience": "This link is not for Ever Rec.",
+          "product_mismatch": "This link is not for Ever Rec.",
+          "instance_mismatch": "This link is for another Ever Rec installation.",
+          "invalid_txn": "This confirmation is not valid. Start again from app.ever.co.",
+          "not_connected": "This Ever Rec installation is not connected to Ever Platform."
+        }
+      }
+    },
+    "appearance": {
+      "description": "How Ever Rec looks and reads on this browser",
+      "theme": "Theme",
+      "themeHint": "Applies to this browser only",
+      "light": "Light",
+      "dark": "Dark",
+      "system": "System",
+      "languageHint": "The language of the app on this browser",
+      "saving": "Saving screenshots",
+      "savingHint": "File format, download folder and Google Drive links for the browser extension",
+      "savingPreferences": "Saving preferences"
+    },
+    "termsReaccept": {
+      "title": "Please accept our terms",
+      "description": "To keep using Rec, please read and accept these documents.",
+      "updated": "v{{version}} (you accepted v{{accepted}})",
+      "new": "v{{version}}",
+      "accept": "I agree",
+      "signOut": "Sign out",
+      "failed": "Could not save your acceptance. Please try again."
     }
   },
   "modals": {
     "create": "Create",
-    "createAFolder": "Create a Folder",
-    "selectFolder": "Select Folder",
-    "color": "Color",
+    "createAFolder": "Create a folder",
+    "selectFolder": "Select folder",
+    "color": "color",
     "custom": "Custom",
-    "copyLink": "Copy Link",
-    "shareLink": "Share Link",
-    "linkToItem": "Link to Item",
+    "copyLink": "Copy link",
+    "shareLink": "Share link",
+    "linkToItem": "Link to item",
     "linkTo": "Link to {{linkTo}}:",
-    "linkToVideo": "Link to Video",
+    "linkToVideo": "Link to video",
     "enterAFolderName": "Enter a folder name",
-    "createATeam": "Create a Team",
+    "createATeam": "Create a team",
     "screenShotUrl": "Screenshot URL",
-    "inviteTeammates": "Invite Teammates",
+    "inviteTeammates": "Invite teammates",
     "videoUrl": "Video URL",
     "enterTeamName": "Enter team's name",
-    "deleteFolder": "Delete Folder",
-    "deleteTeam": "Delete Team",
+    "deleteFolder": "Delete folder",
+    "deleteTeam": "Delete team",
     "deleteTeamQuestion": "Deleting this team and all its contents cannot be undone. Are you sure you want to proceed?",
-    "deleteScreenshotSingle": "Delete Screenshot",
+    "deleteScreenshotSingle": "Delete screenshot",
     "deleteScreenshot": "Do you want to delete this screenshot?",
     "deleteFolderQuestion": "Do you want to delete this folder?",
     "deleteComment": "Are you sure you want to delete this comment?",
     "moveToTrash": "Are you sure you want to move these files to the Trash?",
     "deletePermanently": "Are you sure you want to delete these files permanently?",
-    "changeName": "Change Name",
-    "editFolder": "Edit Folder",
-    "folderName": "Folder Name",
-    "updateTeamSettings": "Update Team Settings",
-    "updateTeamName": "Update Team Name",
-    "updateTeamIcon": "Update Team Icon",
-    "updateTeamThumbnail": "Update Team Thumbnail",
+    "changeName": "Change name",
+    "editFolder": "Edit folder",
+    "folderName": "Folder name",
+    "updateTeamSettings": "Update team settings",
+    "updateTeamName": "Update team name",
+    "updateTeamIcon": "Update team icon",
+    "updateTeamThumbnail": "Update team thumbnail",
     "deleteVideoInfo": "Do you want to delete this video?",
     "shareLinkTeam": "Share link with the team",
     "confirmModalDelete": "Are you sure you want to {{action}} this workspace?",
@@ -665,17 +1033,17 @@
     "selectResource": "Select resource: *",
     "selectProject": "Select project: *",
     "selectIssueType": "Select issue type: *",
-    "titleSummary": "Title/Summary *",
+    "titleSummary": "Title/summary *",
     "cardDescription": "Card description",
     "selectAOption": "Please select an option",
     "selectBoard": "Select board: *",
     "noTrelloBoards": "No Trello boards found.",
     "deleteFile": "Are you sure you want to delete this file from {{type}}?",
     "deleteGoogleFile": "Are you sure you want to delete this file from Google Drive?",
-    "deleteItem": "Delete Item",
+    "deleteItem": "Delete item",
     "deleteItemConfirmation": "Do you want to delete this item?",
-    "disconnect": "Yes, Disconnect",
-    "shareOnWhatsApp": "Share Message to WhatsApp",
+    "disconnect": "Yes, disconnect",
+    "shareOnWhatsApp": "Share message to WhatsApp",
     "enterWhatsApp": "Enter the WhatsApp number with its country code.",
     "sendToSlack": "Send to Slack",
     "selectChannel": "Pick a channel or conversation to share and preview the content you've created in your Slack workspace.",
@@ -797,7 +1165,30 @@
     "couldNotCopyLink": "Something went wrong while copying the shareable link. Please copy it manually from your browser's URL bar.",
     "movingVideoToTrash": "Moving video to Trash...",
     "videoDeletedAndRedirect": "Video deleted successfully. Redirecting to your workspace...",
-    "videoMovedToTrashAndRedirecting": "Video moved to Trash successfully. Redirecting to My Videos...",
+    "videoMovedToTrashAndRedirecting": "Video moved to Trash successfully. Redirecting to My videos...",
     "joinedWorkspaceSuccess": "Successfully joined the workspace. Redirecting to the new workspace..."
+  },
+  "shell": {
+    "select": "Select",
+    "loading": "Loading",
+    "myLibrary": "My library",
+    "workspaces": "Workspaces",
+    "noOtherWorkspace": "No other workspace",
+    "switchWorkspace": "Switch workspace",
+    "account": "Account",
+    "accountMenu": "Account menu",
+    "backToApp": "Back to app",
+    "collapseSidebar": "Collapse sidebar",
+    "expandSidebar": "Expand sidebar",
+    "openNavigation": "Open navigation",
+    "closeNavigation": "Close navigation",
+    "switchToDark": "Switch to dark theme",
+    "switchToLight": "Switch to light theme",
+    "showStarredFolders": "Show starred folders",
+    "hideStarredFolders": "Hide starred folders",
+    "noStarredFolders": "No starred folders",
+    "members": "{{count}} members",
+    "members_one": "{{count}} member",
+    "members_other": "{{count}} members"
   }
 }

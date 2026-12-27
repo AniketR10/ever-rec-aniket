@@ -8,6 +8,7 @@ import { IWorkspaceFolder } from '../../module/workspace/Interfaces/Folders';
 import { IFavoriteFolders, SingleFavFolder } from '../../interfaces/Folders';
 import { dbEndpoints } from './shared.service';
 import { sendError, sendResponse } from '../utils/sendResponse';
+import { changeWorkspaceFolders } from '../../module/workspace/services/change-workspace-collection';
 
 @Injectable()
 export class FoldersSharedService {
@@ -94,19 +95,22 @@ export class FoldersSharedService {
     return foldersResult;
   }
 
-  findFoldersToDeleteIds(
-    folder: IDbFolder | DbFolderDataRaw,
-    folderId: string,
-    idsProps?: string[],
-  ) {
-    const ids: string[] = idsProps || [folderId];
+  /**
+   * The id of the folder and of every folder under it, found from the stored `parentId` of each
+   * folder. Not from the `children` of a populated tree: an earlier delete could store the
+   * `children` of another folder as folder objects, and then the tree has no subfolders for it.
+   */
+  findFolderAndSubfolderIds(folders: IDbFolder[], folderId: string): string[] {
+    const ids: string[] = [folderId];
 
-    if (folder.children) {
-      const children = folder.children as IDbFolder[];
-      for (let i = 0; i < children.length; i += 1) {
-        ids.push(children[i].id);
-        this.findFoldersToDeleteIds(children[i], children[i].id, ids);
-      }
+    // Each pass adds the folders whose parent is already listed. A folder is listed only once, so
+    // a loop of parents ends.
+    for (let i = 0; i < ids.length; i += 1) {
+      folders.forEach((folder) => {
+        if (folder.parentId === ids[i] && !ids.includes(folder.id)) {
+          ids.push(folder.id);
+        }
+      });
     }
 
     return ids;
@@ -134,50 +138,55 @@ export class FoldersSharedService {
       if (foldersVal) {
         const folders = this.parseFoldersFromDb(foldersVal);
         const rawFolderData = folders.find((x) => x.id === folderId);
-        const populatedFolders = await this.mapDbFoldersToTreeArray(
-          uid,
-          true,
-          itemType,
+        // From the stored parent links, not from mapDbFoldersToTreeArray: it replaced the
+        // `children` ids of the other folders on the same level with folder objects, and the
+        // folders are written back below.
+        const idsToDelete = this.findFolderAndSubfolderIds(
           folders,
-          rawFolderData.nestLevel,
-        );
-        const folderToDelete = populatedFolders.find((x) => x.id === folderId);
-        const idsToDelete = this.findFoldersToDeleteIds(
-          folderToDelete,
           rawFolderData.id,
         );
 
-        // Write only the paths that change. Rewriting the whole collection
-        // would undo item count changes committed on other folders meanwhile.
-        const fileUpdates: Record<string, null> = {};
+        // The items of the deleted folders go to the Trash, with the fields the trash route
+        // writes. Only those two fields of those items are written: the other items stay as
+        // they are.
+        const fileUpdates: Record<string, boolean> = {};
         if (filesVal) {
-          idsToDelete.forEach((x) => {
-            if (filesVal[x]) {
-              fileUpdates[x] = null;
+          Object.entries(filesVal).forEach(([itemId, file]) => {
+            if (file?.parentId && idsToDelete.includes(file.parentId)) {
+              fileUpdates[`${itemId}/parentId`] = false;
+              fileUpdates[`${itemId}/trash`] = true;
             }
           });
         }
 
-        // Built from the raw DB values: mapDbFoldersToTreeArray replaces
-        // `children` ids with populated folders on the parsed copies.
+        // Write only the paths that change. Rewriting the whole collection
+        // would undo item count changes committed on other folders meanwhile.
         const folderUpdates: Record<string, null | string[]> = {};
         idsToDelete.forEach((id) => {
           folderUpdates[id] = null;
         });
-        Object.entries(foldersVal as Record<string, DbFolderDataRaw>).forEach(
-          ([id, folder]) => {
-            // In the DB, children are always folder ids
-            const children = folder.children as string[];
-            if (idsToDelete.includes(id) || !Array.isArray(children)) {
-              return;
-            }
-            if (children.includes(rawFolderData.id)) {
-              folderUpdates[`${id}/children`] = children.filter(
-                (childId) => childId !== rawFolderData.id,
-              );
-            }
-          },
-        );
+        folders.forEach((x) => {
+          if (idsToDelete.includes(x.id) || !Array.isArray(x.children)) {
+            return;
+          }
+          // An earlier delete could store folder objects here: keep ids only, so the deleted
+          // folder is found and the other children stay readable.
+          const stored = x.children as unknown[];
+          const children = stored
+            .map((y) =>
+              typeof y === 'string' ? y : (y as { id?: string } | null)?.id,
+            )
+            .filter(
+              (y): y is string =>
+                typeof y === 'string' && y !== rawFolderData.id,
+            );
+          if (
+            children.length !== stored.length ||
+            children.some((y, i) => y !== stored[i])
+          ) {
+            folderUpdates[`${x.id}/children`] = children;
+          }
+        });
 
         await this.addRemoveFavoriteService(
           uid,
@@ -186,10 +195,12 @@ export class FoldersSharedService {
           undefined,
           forceRemove,
         );
-        await Promise.all([
-          foldersRef.update(folderUpdates),
-          Object.keys(fileUpdates).length > 0 && filesRef.update(fileUpdates),
-        ]);
+        // The items first: if that write fails, the folders are still there and a new delete
+        // moves the items. The folders are written for a user with no items too.
+        if (Object.keys(fileUpdates).length > 0) {
+          await filesRef.update(fileUpdates);
+        }
+        await foldersRef.update(folderUpdates);
       }
     } catch (e) {
       console.log(e);
@@ -217,10 +228,9 @@ export class FoldersSharedService {
     };
 
     if (workspaceId) {
-      const { value: folder, ref: folderRef } =
-        await getDataFromDB<IWorkspaceFolder | null>(
-          `workspaces/${workspaceId}/folders/${folderId}`,
-        );
+      const { value: folder } = await getDataFromDB<IWorkspaceFolder | null>(
+        `workspaces/${workspaceId}/folders/${folderId}`,
+      );
 
       const parsedWorkspaceFavs: SingleFavFolder[] = parseCollectionToArray(
         favFolders?.workspaces[workspaceId],
@@ -229,7 +239,8 @@ export class FoldersSharedService {
         (x) => x.id === folderId,
       );
 
-      if (favFolderIndex === -1 && !forceRemove) {
+      const favoring = favFolderIndex === -1 && !forceRemove;
+      if (favoring) {
         favFolders.workspaces[workspaceId] = {
           ...favFolders.workspaces[workspaceId],
           [folderId]: {
@@ -237,27 +248,43 @@ export class FoldersSharedService {
             id: folderId,
           },
         };
-
-        if (!folder.isFavoredBy || folder.isFavoredBy?.some((x) => x !== uid)) {
-          folder.isFavoredBy = [
-            ...parseCollectionToArray(folder.isFavoredBy),
-            uid,
-          ];
-        }
-      } else {
-        if (
-          favFolders.workspaces[workspaceId] &&
-          favFolders.workspaces[workspaceId][folderId]
-        ) {
-          delete favFolders.workspaces[workspaceId][folderId];
-        }
-
-        if (folder?.isFavoredBy) {
-          folder.isFavoredBy = folder.isFavoredBy.filter((x) => x !== uid);
-        }
+      } else if (
+        favFolders.workspaces[workspaceId] &&
+        favFolders.workspaces[workspaceId][folderId]
+      ) {
+        delete favFolders.workspaces[workspaceId][folderId];
       }
 
-      await folderRef.set(folder);
+      // Only `isFavoredBy` changes, in the transaction every writer of the folder list shares: a
+      // write of the folder read above would undo its item count or its permissions changed
+      // meanwhile. A folder deleted meanwhile is not written back.
+      const result = await changeWorkspaceFolders(workspaceId, (folders) => {
+        const index = folders.findIndex((x) => x.id === folderId);
+        if (index === -1) {
+          return {};
+        }
+
+        const stored = folders[index];
+        const favoredBy = parseCollectionToArray<string>(stored.isFavoredBy);
+        let isFavoredBy = stored.isFavoredBy;
+        if (favoring) {
+          if (!stored.isFavoredBy || favoredBy.some((x) => x !== uid)) {
+            isFavoredBy = [...favoredBy, uid];
+          }
+        } else if (stored.isFavoredBy) {
+          isFavoredBy = favoredBy.filter((x) => x !== uid);
+        }
+        if (isFavoredBy === stored.isFavoredBy) {
+          return {};
+        }
+        folders[index] = { ...stored, isFavoredBy };
+
+        return { items: folders };
+      });
+
+      if (result.ok === false) {
+        throw 'Error while trying to operate favorite folder.';
+      }
     } else {
       const folderCollection = dbEndpoints.foldersCollection[itemType];
       const folderRef = db.ref(`users/${uid}/${folderCollection}/${folderId}`);
@@ -324,7 +351,12 @@ export class FoldersSharedService {
       return sendResponse<IFavoriteFolders>(favFolders);
     } catch (e) {
       console.log(e);
-      sendError(e || 'Error while trying to operate favorite folder.');
+      // Answered, not dropped: a change that was not stored must not look like an empty success.
+      return sendError(
+        typeof e === 'string' && e
+          ? e
+          : 'Error while trying to operate favorite folder.',
+      );
     }
   }
 

@@ -24,11 +24,19 @@
       "inviteLinkError": "לא ניתן היה ליצור את קישור ההזמנה לסביבת העבודה.",
       "copyError": "ההעתקה נכשלה.",
       "add3Chapters": "נא להוסיף לפחות 3 פרקים.",
+      "tooManyChapters": "סרטון יכול להכיל עד {{max}} פרקים. יש להסיר חלק מהם כדי לשמור.",
+      "chapterTitleTooLong": "כותרות פרקים יכולות להכיל עד {{max}} תווים. יש לקצר את הכותרות הארוכות כדי לשמור.",
       "chaptersSaved": "הפרקים נשמרו בהצלחה.",
       "noSourceURL": "לתמונה זו אין כתובת מקור.",
       "problemDeletingVideo": "אירעה בעיה בעת ניסיון מחיקת הסרטון שלך.",
       "imageDeleted": "התמונה נמחקה בהצלחה!",
-      "problemDeletingImage": "אירעה בעיה בעת ניסיון מחיקת התמונה שלך."
+      "problemDeletingImage": "אירעה בעיה בעת ניסיון מחיקת התמונה שלך.",
+      "insufficientPermissions": "אין הרשאות מספיקות.",
+      "fileLoaded": "הקובץ הועלה בהצלחה.",
+      "fileLoadedNamed": "הקובץ {{name}} הועלה בהצלחה.",
+      "imageSaved": "התמונה נשמרה.",
+      "imageSaveError": "לא ניתן היה לשמור את התמונה.",
+      "videoUploadFailed": "לא ניתן היה להעלות את הסרטון."
     },
     "noComments": "אין תגובות",
     "noItemData": "אין נתוני פריט",
@@ -76,6 +84,27 @@
     "profile": "פרופיל",
     "administration": "ניהול"
   },
+  "everApps": {
+    "title": "אפליקציות",
+    "switchLabel": "מעבר לפלטפורמה או לאפליקציה אחרת של Ever",
+    "add": "הוספה",
+    "addLabel": "הוספה של אפליקציות משלך ב-Ever Platform",
+    "lines": {
+      "platform": "חשבון אחד לכל אפליקציות Ever",
+      "works": "סוכני AI שמנהלים את העסק שלך",
+      "teams": "ניהול עבודה ופרויקטים",
+      "gauzy": "ERP, CRM ומשאבי אנוש באפליקציה אחת",
+      "rec": "צילום והקלטת מסך",
+      "traduora": "ניהול תרגומים לצוותים",
+      "demand": "מסחר ושווקים לפי דרישה",
+      "tech": "מהנדסים וסוכנים מנוהלים להעסקה",
+      "one": "הפלטפורמה הפתוחה שמתחת לאפליקציות של Ever",
+      "now": "השוק הפתוח לזמן",
+      "ops": "מרכז בקרה לסוכני AI ולצוותים",
+      "pay": "תשלומים שזורמים בכל שנייה",
+      "fire": "בינה מלאכותית מקומית, מכוונת למכונה שלך"
+    }
+  },
   "notFound": {
     "workspace": {
       "heading": "לא נמצאה סביבת עבודה",
@@ -108,6 +137,7 @@
     "dropFiles": "גרור קבצים לכאן...",
     "logoDescription": "העלה לוגו או תמונת פרופיל לסביבת העבודה שלך. פורמט JPG או PNG בלבד. גודל הקובץ המרבי הוא 30KB.",
     "invitedToJoin": "הזמין אותך להצטרף ל-",
+    "joinWorkspaceOnRec": "סביבת העבודה <1>{{workspaceName}}</1> ב-Rec.",
     "workspaceMembers": "חברי סביבת העבודה",
     "teamMembers": "חברי הצוות",
     "teams": "צוותים",
@@ -161,16 +191,16 @@
     "deleteWorkspace": "מחק סביבת עבודה"
   },
   "header": {
-    "searchFiles": "חפש קבצים...",
+    "searchFiles": "חפש קבצים",
     "help": "מרכז עזרה",
-    "helpSoon": "מרכז העזרה יהיה זמין בקרוב!",
+    "helpSoon": "מרכז העזרה יהיה זמין בקרוב",
     "notifications": "התראות",
-    "notificationsSoon": "התראות יהיו זמינות בקרוב!",
+    "notificationsSoon": "התראות יהיו זמינות בקרוב",
     "companySettings": "הגדרות חברה",
     "user": {
       "addNewCompany": "הוסף חברה חדשה",
       "installChrome": "התקן תוסף לכרום",
-      "availableSoon": "זמין בקרוב בחנות האינטרנט של כרום!",
+      "availableSoon": "זמין בקרוב בחנות האינטרנט של כרום",
       "signout": "התנתק"
     }
   },
@@ -621,6 +651,18 @@
       "saveEachFile": "שאל היכן לשמור כל קובץ לפני ההורדה.",
       "saveEachFileDescription": "הערה: כדי להשתמש בתכונה זו, עליך לאפשר לתוסף לנהל הורדות כאשר חלון בקשת ההרשאה מופיע. רק כאשר אפשרות זו מופעלת, תוכל לציין תיקיית משנה ברירת מחדל לשמירת צילומי מסך בדיסק המקומי שלך. ברירת המחדל היא תיקיית ההורדות אם לא תציין תיקיית משנה.",
       "addDateAndUrl": "הוסף תאריך וכתובת URL בראש צילום המסך."
+    },
+    "appearance": {
+      "description": "המראה והשפה של Ever Rec בדפדפן הזה",
+      "theme": "ערכת נושא",
+      "themeHint": "חל על הדפדפן הזה בלבד",
+      "light": "בהירה",
+      "dark": "כהה",
+      "system": "מערכת",
+      "languageHint": "שפת האפליקציה בדפדפן הזה",
+      "saving": "שמירת צילומי מסך",
+      "savingHint": "פורמט קובץ, תיקיית הורדות וקישורי Google Drive עבור תוסף הדפדפן",
+      "savingPreferences": "שמירה העדפות"
     }
   },
   "modals": {
@@ -799,5 +841,29 @@
     "videoDeletedAndRedirect": "הסרטון נמחק בהצלחה. מעביר אותך לסביבת העבודה שלך...",
     "videoMovedToTrashAndRedirecting": "הסרטון הועבר לאשפה בהצלחה. מעביר אותך ל'הסרטונים שלי'...",
     "joinedWorkspaceSuccess": "הצטרפת לסביבת העבודה בהצלחה. מעביר אותך לסביבת העבודה החדשה..."
+  },
+  "shell": {
+    "select": "בחירה",
+    "loading": "טוען",
+    "myLibrary": "הספרייה שלי",
+    "workspaces": "סביבות עבודה",
+    "noOtherWorkspace": "אין סביבת עבודה נוספת",
+    "switchWorkspace": "החלפת סביבת עבודה",
+    "account": "חשבון",
+    "accountMenu": "תפריט החשבון",
+    "backToApp": "חזרה לאפליקציה",
+    "collapseSidebar": "כיווץ סרגל הצד",
+    "expandSidebar": "הרחבת סרגל הצד",
+    "openNavigation": "פתיחת הניווט",
+    "closeNavigation": "סגירת הניווט",
+    "switchToDark": "מעבר לערכת נושא כהה",
+    "switchToLight": "מעבר לערכת נושא בהירה",
+    "showStarredFolders": "הצגת תיקיות מסומנות בכוכב",
+    "hideStarredFolders": "הסתרת תיקיות מסומנות בכוכב",
+    "noStarredFolders": "אין תיקיות מסומנות בכוכב",
+    "members": "{{count}} חברים",
+    "members_one": "חבר אחד",
+    "members_two": "שני חברים",
+    "members_other": "{{count}} חברים"
   }
 }

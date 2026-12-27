@@ -42,24 +42,39 @@ const UniqueViews: React.FC<IUniqueViewsProps> = ({
 
   useEffect(() => {
     const getUniqueViews = async () => {
-      if (!item || !item?.dbData || !shouldFetch.current) return;
+      // The viewers are only returned to the owner, so nobody else asks for them.
+      if (!isOwner || !item?.dbData?.id || !shouldFetch.current) return;
 
+      shouldFetch.current = false;
       setLoading(true);
 
-      const uniqueViewsDb = await getItemUniqueViews(
-        user,
-        item.dbData,
-        itemType,
-        isWorkspace,
-      );
+      try {
+        // Only ids are sent: the API checks who is asking.
+        const workspaceId = isWorkspace
+          ? (item.dbData as any).workspaceIds?.[0]
+          : undefined;
+        const viewInfo = await getItemUniqueViews(
+          item.dbData.id,
+          itemType,
+          workspaceId,
+        );
 
-      uniqueViewsDb && setUniqueViews(uniqueViewsDb);
-      shouldFetch.current = false;
-      setLoading(false);
+        if (viewInfo) {
+          setUniqueViews(viewInfo.uniqueViewsDb || []);
+        } else {
+          // Let a later change of user or item ask again.
+          shouldFetch.current = true;
+        }
+      } catch (e) {
+        console.log(e);
+        shouldFetch.current = true;
+      } finally {
+        setLoading(false);
+      }
     };
 
     getUniqueViews();
-  }, [isWorkspace, item, itemType, user, router.isReady]);
+  }, [isOwner, isWorkspace, item, itemType, user, router.isReady]);
 
   let views: number;
   if (Array.isArray(item?.dbData?.views)) {
@@ -83,26 +98,26 @@ const UniqueViews: React.FC<IUniqueViewsProps> = ({
             <Spin spinning={loading} style={{ width: 18, height: 18 }} />
           </div>
         ) : (
-          <div className={classNames(`${styles.bgColor}`, 'tw-p-5')}>
-            <div className="tw-text-sm tw-font-bold tw-text-left tw-mb-2">
+          <div className={classNames(`${styles.bgColor}`, 'tw-p-4')}>
+            <div className="tw-text-sm tw-font-semibold tw-text-start tw-mb-2">
               {t('page.image.viewInsights')}
             </div>
-            <div className="tw-text-sm tw-text-center tw-mb-2 tw-bg-white tw-p-2 tw-rounded-lg">
+            <div className="tw-text-xs tw-text-center tw-text-muted-foreground tw-mb-2 tw-bg-muted tw-px-3 tw-py-2 tw-rounded-md tw-whitespace-nowrap">
               {`${views} ${t('page.image.unique')} ${viewString} | ${uniqueLength} ${t('page.image.user')} ${uniqueString}`}
             </div>
             {uniqueViews.length != 0 && (
               <div
                 className={classNames(
                   'scroll-div scroll-div-unique-views tw-overflow-y-auto tw-max-h-200px',
-                  uniqueLength > 3 && 'tw-pr-2',
+                  uniqueLength > 3 && 'tw-pe-2',
                 )}
               >
                 {uniqueViews.map((view) => (
                   <div
                     key={view.id}
                     className={classNames(
-                      'tw-flex tw-items-center tw-bg-white tw-p-2 tw-rounded-2xl tw-mb-1 tw-over',
-                      uniqueLength > 3 && 'tw-pr-2',
+                      'tw-flex tw-items-center tw-py-1 tw-text-sm tw-text-foreground',
+                      uniqueLength > 3 && 'tw-pe-2',
                     )}
                   >
                     <UserShortInfo
@@ -130,7 +145,7 @@ const UniqueViews: React.FC<IUniqueViewsProps> = ({
         {icon}
 
         {uniqueViews.length >= 1 && (
-          <div className="tw-flex tw-items-center tw-mr-4">
+          <div className="tw-flex tw-items-center tw-me-4">
             {uniqueViews.map(
               (view, index) =>
                 index < 3 && <UniqueImage key={index} view={view} />,

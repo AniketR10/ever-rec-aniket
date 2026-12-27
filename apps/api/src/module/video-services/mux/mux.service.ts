@@ -9,6 +9,7 @@ import {
   VideoServicesEnum,
 } from '../../../enums/StreamingServicesEnums';
 import { IStreamingDbData } from 'src/interfaces/IEditorVideo';
+import { withoutRequest } from '../../../common/logging/without-request';
 import Mux from '@mux/mux-node';
 
 // https://muxinc.github.io/mux-node-sdk/identifiers.html - Check the reference for mux-node, there is no TypeScript version of the library
@@ -20,6 +21,11 @@ const createPlaybackUrl = (playbackId: string) => {
 
 const createThumbnailUrl = (playbackId: string) => {
   return `https://image.mux.com/${playbackId}/thumbnail.png`;
+};
+
+// The static MP4 rendition, which assets get from `mp4_support` (see getDirectUpload).
+const createDownloadUrl = (playbackId: string) => {
+  return `https://stream.mux.com/${playbackId}/high.mp4`;
 };
 
 @Injectable()
@@ -38,19 +44,21 @@ export class MuxService {
     this.Video = VideoMux;
   }
 
-  async getDirectUpload(): Promise<{ url: string; id: string }> {
+  async getDirectUpload(uid: string): Promise<{ url: string; id: string }> {
     try {
       const upload = await this.Video.Uploads.create({
         cors_origin: '*',
         new_asset_settings: {
           playback_policy: 'public',
           mp4_support: 'standard',
+          // Binds the asset to the uploader, see StreamServiceService.assertAssetOwnedBy.
+          passthrough: uid,
         },
       });
 
       return { url: upload.url, id: upload.id };
     } catch (error) {
-      console.log(error);
+      console.log(withoutRequest(error));
     }
   }
 
@@ -61,7 +69,7 @@ export class MuxService {
 
       return { asset };
     } catch (error) {
-      console.log(error);
+      console.log(withoutRequest(error));
     }
   }
 
@@ -98,7 +106,7 @@ export class MuxService {
         return { data: PSEnum.PREPARING };
       }
     } catch (error) {
-      console.error(error);
+      console.error(withoutRequest(error));
       return { data: PSEnum.ERRORED };
     }
   }
@@ -140,9 +148,56 @@ export class MuxService {
 
       return { downloadStatus: PSEnum.PREPARING, downloadUrl };
     } catch (error) {
-      console.error(error);
+      console.error(withoutRequest(error));
       return { downloadStatus: PSEnum.ERRORED, downloadUrl: '' };
     }
+  }
+
+  /**
+   * The playback and thumbnail URLs of an asset, built from what Mux reports for it, or null when
+   * Mux has no such asset or it has no public playback id.
+   */
+  async getStreamLinks(
+    assetId: string,
+  ): Promise<{ playbackUrl: string; thumbnailUrl: string } | null> {
+    try {
+      const asset = await this.Video.Assets.get(assetId);
+      const playbackId = asset?.playback_ids?.[0]?.id;
+
+      return playbackId
+        ? {
+            playbackUrl: createPlaybackUrl(playbackId),
+            thumbnailUrl: createThumbnailUrl(playbackId),
+          }
+        : null;
+    } catch (error) {
+      console.log(withoutRequest(error));
+      return null;
+    }
+  }
+
+  /**
+   * The MP4 download URL of an asset, built from what Mux reports for it, or null when Mux has no
+   * such asset or it has no public playback id.
+   */
+  async getDownloadUrl(assetId: string): Promise<string | null> {
+    try {
+      const asset = await this.Video.Assets.get(assetId);
+      const playbackId = asset?.playback_ids?.[0]?.id;
+
+      return playbackId ? createDownloadUrl(playbackId) : null;
+    } catch (error) {
+      console.log(withoutRequest(error));
+      return null;
+    }
+  }
+
+  /** The uid the asset was created for (its passthrough), or null when it has none. */
+  async getAssetOwner(assetId: string): Promise<string | null> {
+    const asset = await this.Video.Assets.get(assetId);
+    return typeof asset?.passthrough === 'string' && asset.passthrough
+      ? asset.passthrough
+      : null;
   }
 
   async deleteAsset(assetId: string): Promise<void> {
@@ -172,7 +227,7 @@ export class MuxService {
 
       return newAsset;
     } catch (error) {
-      console.log(error);
+      console.log(withoutRequest(error));
       return null;
     }
   }

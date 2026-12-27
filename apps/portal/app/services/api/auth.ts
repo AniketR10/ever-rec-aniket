@@ -3,6 +3,7 @@ import { IUser } from 'app/interfaces/IUserData';
 import {
   ITermsAcceptanceClaim,
   ITermsAcceptanceDocument,
+  ITermsStatus,
 } from 'app/interfaces/ITermsAcceptance';
 import api from './api';
 
@@ -33,6 +34,22 @@ const getRequiredTermsAPI = (
   return api
     .get('/api/v1/terms/required', { params: locale ? { locale } : undefined })
     .then((response: any) => response as unknown as ITermsAcceptanceDocument[]);
+};
+
+/** What the signed-in user still has to accept (none when `satisfied`). */
+const getTermsStatusAPI = (locale?: string): Promise<ITermsStatus> => {
+  return api
+    .get('/api/v1/terms/status', { params: locale ? { locale } : undefined })
+    .then((response: any) => response as unknown as ITermsStatus);
+};
+
+/** Record the documents the re-acceptance dialog showed; answers the new status. */
+const acceptTermsAPI = (
+  documents: ITermsAcceptanceClaim[],
+): Promise<ITermsStatus> => {
+  return api
+    .post('/api/v1/terms/accept', { documents })
+    .then((response: any) => response as unknown as ITermsStatus);
 };
 
 const registerUserEmailPassAPI = (
@@ -100,8 +117,24 @@ const logout = (): Promise<void> => {
   return api.delete('/api/v1/auth/logout');
 };
 
-const completeOAuth = async (code): Promise<any> => {
-  return await api.get(`/api/v1/drive/complete-oauth?code=${code}`);
+/**
+ * A one-time nonce for connecting Google Drive. The API also sets a cookie that ties it to this
+ * browser, so the request is made with credentials.
+ */
+const getDriveOAuthState = async (): Promise<string> => {
+  // The response interceptor of `api` returns the body: here the nonce itself.
+  return await api.get<string, string>(`/api/v1/drive/oauth-state`, {
+    withCredentials: true,
+  });
+};
+
+/** Exchanges the code Google sent back, with the nonce from `getDriveOAuthState` and its cookie. */
+const completeOAuth = async (code: string, nonce?: string): Promise<any> => {
+  const state = nonce ? `&state=${encodeURIComponent(nonce)}` : '';
+  return await api.get(
+    `/api/v1/drive/complete-oauth?code=${encodeURIComponent(code)}${state}`,
+    { withCredentials: true },
+  );
 };
 
 const getUserServerSideProps = async (
@@ -131,6 +164,8 @@ const getUserServerSideProps = async (
 export {
   signInWithEmailAndPasswordAPI,
   getRequiredTermsAPI,
+  getTermsStatusAPI,
+  acceptTermsAPI,
   registerUserEmailPassAPI,
   updateUserDataAPI,
   uploadAvatarAPI,
@@ -140,6 +175,7 @@ export {
   getUserDataAPI,
   signInWithGoogleAPI,
   completeOAuth,
+  getDriveOAuthState,
   logout,
   getUserServerSideProps,
 };

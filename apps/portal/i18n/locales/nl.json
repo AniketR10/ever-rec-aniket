@@ -24,11 +24,19 @@
       "inviteLinkError": "Kon de uitnodigingslink voor de werkruimte niet aanmaken.",
       "copyError": "Kopiëren mislukt.",
       "add3Chapters": "Voeg ten minste 3 hoofdstukken toe.",
+      "tooManyChapters": "Een video kan maximaal {{max}} hoofdstukken hebben. Verwijder er enkele om op te slaan.",
+      "chapterTitleTooLong": "Hoofdstuktitels mogen maximaal {{max}} tekens lang zijn. Kort de lange titels in om op te slaan.",
       "chaptersSaved": "Hoofdstukken succesvol opgeslagen.",
       "noSourceURL": "Deze afbeelding heeft geen bron-URL.",
       "problemDeletingVideo": "Er was een probleem bij het verwijderen van uw video.",
       "imageDeleted": "De afbeelding is succesvol verwijderd!",
-      "problemDeletingImage": "Er was een probleem bij het verwijderen van uw afbeelding."
+      "problemDeletingImage": "Er was een probleem bij het verwijderen van uw afbeelding.",
+      "insufficientPermissions": "Onvoldoende rechten.",
+      "fileLoaded": "Bestand succesvol geüpload.",
+      "fileLoadedNamed": "Bestand {{name}} succesvol geüpload.",
+      "imageSaved": "Afbeelding opgeslagen.",
+      "imageSaveError": "De afbeelding kon niet worden opgeslagen.",
+      "videoUploadFailed": "De video kon niet worden geüpload."
     },
     "noComments": "Geen reacties",
     "noItemData": "Geen itemgegevens",
@@ -76,6 +84,27 @@
     "profile": "Profiel",
     "administration": "Beheer"
   },
+  "everApps": {
+    "title": "Apps",
+    "switchLabel": "Overschakelen naar een ander Ever-platform of een andere Ever-app",
+    "add": "Toevoegen",
+    "addLabel": "Toevoegen van uw eigen apps in Ever Platform",
+    "lines": {
+      "platform": "Eén account voor elke Ever-app",
+      "works": "AI-agents die uw bedrijf runnen",
+      "teams": "Werk- en projectbeheer",
+      "gauzy": "ERP, CRM en HR in één app",
+      "rec": "Schermafbeeldingen en schermopnames",
+      "traduora": "Vertaalbeheer voor teams",
+      "demand": "Handel en on-demand marktplaatsen",
+      "tech": "Engineers en beheerde agents om in te huren",
+      "one": "Het open platform onder de Ever-apps",
+      "now": "De open markt voor tijd",
+      "ops": "Controlecentrum voor AI-agents en teams",
+      "pay": "Betalingen die per seconde stromen",
+      "fire": "Lokale AI, afgestemd op uw machine"
+    }
+  },
   "notFound": {
     "workspace": {
       "heading": "Geen werkruimte gevonden",
@@ -108,6 +137,7 @@
     "dropFiles": "Sleep de bestanden hierheen...",
     "logoDescription": "Upload een logo of avatar voor uw werkruimte. Alleen JPG- of PNG-formaat. De maximale bestandsgrootte is 30 KB.",
     "invitedToJoin": "heeft u uitgenodigd om lid te worden van",
+    "joinWorkspaceOnRec": "de werkruimte <1>{{workspaceName}}</1> op Rec.",
     "workspaceMembers": "Leden van de werkruimte",
     "teamMembers": "Teamleden",
     "teams": "Teams",
@@ -161,16 +191,16 @@
     "deleteWorkspace": "Verwijder werkruimte"
   },
   "header": {
-    "searchFiles": "Zoek bestanden...",
+    "searchFiles": "Zoek bestanden",
     "help": "Helpcentrum",
-    "helpSoon": "Helpcentrum binnenkort beschikbaar!",
+    "helpSoon": "Helpcentrum binnenkort beschikbaar",
     "notifications": "Meldingen",
-    "notificationsSoon": "Meldingen binnenkort beschikbaar!",
+    "notificationsSoon": "Meldingen binnenkort beschikbaar",
     "companySettings": "Bedrijfsinstellingen",
     "user": {
       "addNewCompany": "Voeg nieuw bedrijf toe",
       "installChrome": "Installeer Chrome-extensie",
-      "availableSoon": "Binnenkort beschikbaar in de Chrome Web Store!",
+      "availableSoon": "Binnenkort beschikbaar in de Chrome Web Store",
       "signout": "Uitloggen"
     }
   },
@@ -621,6 +651,18 @@
       "saveEachFile": "Vraag waar elk bestand moet worden opgeslagen voordat u het downloadt.",
       "saveEachFileDescription": "Opmerking: om deze functie te gebruiken, moet u de extensie toestemming geven om downloads te beheren wanneer het toestemmingsvenster verschijnt. Alleen als deze optie is ingeschakeld, kunt u een standaard submap opgeven om schermafbeeldingen op uw lokale schijf op te slaan. Standaard wordt de map 'Downloads' gebruikt als u geen submap opgeeft.",
       "addDateAndUrl": "Voeg datum en URL toe bovenaan een schermafbeelding."
+    },
+    "appearance": {
+      "description": "Uiterlijk en taal van Ever Rec in deze browser",
+      "theme": "Thema",
+      "themeHint": "Geldt alleen voor deze browser",
+      "light": "Licht",
+      "dark": "Donker",
+      "system": "Systeem",
+      "languageHint": "De taal van de app in deze browser",
+      "saving": "Screenshots opslaan",
+      "savingHint": "Bestandsindeling, downloadmap en Google Drive-links voor de browserextensie",
+      "savingPreferences": "Opslaan Voorkeuren"
     }
   },
   "modals": {
@@ -799,5 +841,28 @@
     "videoDeletedAndRedirect": "Video succesvol verwijderd. U wordt doorgestuurd naar uw werkruimte...",
     "videoMovedToTrashAndRedirecting": "Video succesvol naar de prullenbak verplaatst. U wordt doorgestuurd naar 'Mijn video's'...",
     "joinedWorkspaceSuccess": "U bent succesvol lid geworden van de werkruimte. U wordt doorgestuurd naar de nieuwe werkruimte..."
+  },
+  "shell": {
+    "select": "Selecteren",
+    "loading": "Laden",
+    "myLibrary": "Mijn bibliotheek",
+    "workspaces": "Werkruimtes",
+    "noOtherWorkspace": "Geen andere werkruimte",
+    "switchWorkspace": "Van werkruimte wisselen",
+    "account": "Account",
+    "accountMenu": "Accountmenu",
+    "backToApp": "Terug naar de app",
+    "collapseSidebar": "Zijbalk inklappen",
+    "expandSidebar": "Zijbalk uitklappen",
+    "openNavigation": "Navigatie openen",
+    "closeNavigation": "Navigatie sluiten",
+    "switchToDark": "Naar donker thema wisselen",
+    "switchToLight": "Naar licht thema wisselen",
+    "showStarredFolders": "Mappen met ster tonen",
+    "hideStarredFolders": "Mappen met ster verbergen",
+    "noStarredFolders": "Geen mappen met ster",
+    "members": "{{count}} leden",
+    "members_one": "{{count}} lid",
+    "members_other": "{{count}} leden"
   }
 }

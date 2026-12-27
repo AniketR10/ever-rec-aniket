@@ -5,7 +5,10 @@ import { ItemType } from 'app/interfaces/ItemType';
 import AppSvg from 'components/elements/AppSvg';
 import AppButton from 'components/controls/AppButton';
 import IEditorImage from 'app/interfaces/IEditorImage';
-import { successMessage } from 'app/services/helpers/toastMessages';
+import {
+  errorMessage,
+  successMessage,
+} from 'app/services/helpers/toastMessages';
 import { useTranslation } from 'react-i18next';
 
 interface IShareItemModalProps {
@@ -39,7 +42,14 @@ const ShareItemModal: React.FC<IShareItemModalProps> = ({
   const shareLink = `${publicSite}/${itemType}/shared/${linkFromItem}${workspaceParam}`;
 
   const copyLinkHandler = async () => {
-    await navigator.clipboard.writeText(shareLink);
+    // The clipboard can be refused (no permission, insecure context). Only report
+    // success when the link was really written.
+    try {
+      await navigator.clipboard.writeText(shareLink);
+    } catch (e) {
+      errorMessage(t('hooks.toasts.shareLinkCopyError'));
+      return;
+    }
 
     copied();
     successMessage(t('toasts.copied'));
@@ -50,19 +60,20 @@ const ShareItemModal: React.FC<IShareItemModalProps> = ({
       open={visible}
       onCancel={onCancel}
       footer={
-        <div className="tw-flex tw-justify-center tw-items-center tw-mt-8">
-          <AppButton onClick={copyLinkHandler} className="tw-px-170px">
+        <div className="tw-flex tw-justify-center tw-items-center tw-mt-6">
+          <AppButton onClick={copyLinkHandler} full>
+            {/* Both files fix their ink (an inline light fill): it follows the button's text. */}
             {copystate ? (
               <AppSvg
                 path="/common/done.svg"
-                size="24px"
-                className="tw-mr-5px"
+                size="16px"
+                className="[&_path]:!tw-fill-current"
               />
             ) : (
               <AppSvg
                 path="/common/copy.svg"
-                size="24px"
-                className="tw-mr-5px"
+                size="16px"
+                className="[&_path]:!tw-fill-current"
               />
             )}
             {t('modals.copyLink')}
@@ -70,11 +81,13 @@ const ShareItemModal: React.FC<IShareItemModalProps> = ({
         </div>
       }
     >
-      <h2 className="tw-mb-3 tw-text-2xl tw-font-semibold">
+      <h2 className="tw-mb-4 tw-pe-6 tw-text-base tw-font-semibold tw-text-foreground">
         {t('modals.shareLink')}
       </h2>
-      <label>{t('modals.linkToItem')}</label>
-      <p className="tw-border-black tw-border-b tw-py-5px tw-px-2px tw-mt-5px">
+      <label className="tw-text-sm tw-text-muted-foreground">
+        {t('modals.linkToItem')}
+      </label>
+      <p className="tw-mt-1.5 tw-break-all tw-rounded-md tw-border tw-border-solid tw-border-input tw-bg-muted tw-px-3 tw-py-2 tw-text-sm tw-text-foreground">
         {shareLink}
       </p>
     </Modal>

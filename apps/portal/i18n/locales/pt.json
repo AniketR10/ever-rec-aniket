@@ -24,11 +24,19 @@
       "inviteLinkError": "Não foi possível criar o link de convite para o espaço de trabalho.",
       "copyError": "Não foi possível copiar.",
       "add3Chapters": "Por favor, adicione pelo menos 3 capítulos.",
+      "tooManyChapters": "Um vídeo pode ter no máximo {{max}} capítulos. Remova alguns para salvar.",
+      "chapterTitleTooLong": "Os títulos dos capítulos podem ter no máximo {{max}} caracteres. Encurte os mais longos para salvar.",
       "chaptersSaved": "Capítulos salvos com sucesso.",
       "noSourceURL": "Esta imagem não possui uma URL de origem.",
       "problemDeletingVideo": "Ocorreu um problema ao tentar excluir seu vídeo.",
       "imageDeleted": "A imagem foi excluída com sucesso!",
-      "problemDeletingImage": "Ocorreu um problema ao tentar excluir sua imagem."
+      "problemDeletingImage": "Ocorreu um problema ao tentar excluir sua imagem.",
+      "insufficientPermissions": "Permissões insuficientes.",
+      "fileLoaded": "Arquivo carregado com sucesso.",
+      "fileLoadedNamed": "Arquivo {{name}} carregado com sucesso.",
+      "imageSaved": "Imagem salva.",
+      "imageSaveError": "Não foi possível salvar a imagem.",
+      "videoUploadFailed": "Não foi possível carregar o vídeo."
     },
     "noComments": "Nenhum comentário",
     "noItemData": "Nenhum dado do item",
@@ -76,6 +84,27 @@
     "profile": "Perfil",
     "administration": "Administração"
   },
+  "everApps": {
+    "title": "Aplicativos",
+    "switchLabel": "Mudar para outra plataforma ou aplicativo Ever",
+    "add": "Adicionar",
+    "addLabel": "Adicionar seus próprios aplicativos no Ever Platform",
+    "lines": {
+      "platform": "Uma conta para todos os aplicativos Ever",
+      "works": "Agentes de IA que tocam o seu negócio",
+      "teams": "Gestão de trabalho e projetos",
+      "gauzy": "ERP, CRM e RH em um só aplicativo",
+      "rec": "Captura e gravação de tela",
+      "traduora": "Gestão de traduções para equipes",
+      "demand": "Comércio e marketplaces sob demanda",
+      "tech": "Engenheiros e agentes operados para contratar",
+      "one": "A plataforma aberta por trás dos aplicativos Ever",
+      "now": "O mercado aberto do tempo",
+      "ops": "Centro de controle para agentes de IA e equipes",
+      "pay": "Pagamentos que fluem por segundo",
+      "fire": "IA local, ajustada à sua máquina"
+    }
+  },
   "notFound": {
     "workspace": {
       "heading": "Nenhum Espaço de Trabalho Encontrado",
@@ -108,6 +137,7 @@
     "dropFiles": "Arraste os arquivos para cá...",
     "logoDescription": "Carregue um logo ou avatar para seu espaço de trabalho. Apenas formato JPG ou PNG. O tamanho máximo do arquivo é de 30 KB.",
     "invitedToJoin": "convidou você para se juntar a",
+    "joinWorkspaceOnRec": "espaço de trabalho <1>{{workspaceName}}</1> no Rec.",
     "workspaceMembers": "Membros do espaço de trabalho",
     "teamMembers": "Membros da equipe",
     "teams": "Equipes",
@@ -161,16 +191,16 @@
     "deleteWorkspace": "Excluir espaço de trabalho"
   },
   "header": {
-    "searchFiles": "Procurar arquivos...",
+    "searchFiles": "Procurar arquivos",
     "help": "Central de Ajuda",
-    "helpSoon": "Central de Ajuda em breve!",
+    "helpSoon": "Central de Ajuda em breve",
     "notifications": "Notificações",
-    "notificationsSoon": "Notificações em breve!",
+    "notificationsSoon": "Notificações em breve",
     "companySettings": "Configurações da empresa",
     "user": {
       "addNewCompany": "Adicionar nova empresa",
       "installChrome": "Instalar extensão para Chrome",
-      "availableSoon": "Disponível em breve na Chrome Web Store!",
+      "availableSoon": "Disponível em breve na Chrome Web Store",
       "signout": "Sair"
     }
   },
@@ -621,6 +651,18 @@
       "saveEachFile": "Perguntar onde salvar cada arquivo antes de baixar.",
       "saveEachFileDescription": "Nota: Para usar esta funcionalidade, você precisa permitir que a extensão gerencie os downloads quando a janela de solicitação de permissão aparecer. Além disso, somente quando esta opção estiver ativada, você poderá especificar uma subpasta padrão para salvar as capturas de tela em seu disco local. O padrão é a pasta 'Downloads' se você не especificar uma subpasta.",
       "addDateAndUrl": "Adicionar data e URL na parte superior de uma captura de tela."
+    },
+    "appearance": {
+      "description": "Aparência e idioma do Ever Rec neste navegador",
+      "theme": "Tema",
+      "themeHint": "Aplica-se apenas a este navegador",
+      "light": "Claro",
+      "dark": "Escuro",
+      "system": "Sistema",
+      "languageHint": "O idioma do aplicativo neste navegador",
+      "saving": "Salvamento de capturas",
+      "savingHint": "Formato de arquivo, pasta de downloads e links do Google Drive para a extensão do navegador",
+      "savingPreferences": "Salvando Preferências"
     }
   },
   "modals": {
@@ -799,5 +841,29 @@
     "videoDeletedAndRedirect": "Vídeo excluído com sucesso. Redirecionando para seu espaço de trabalho...",
     "videoMovedToTrashAndRedirecting": "Vídeo movido para a lixeira com sucesso. Redirecionando para 'Meus vídeos'...",
     "joinedWorkspaceSuccess": "Você se juntou ao espaço de trabalho com sucesso. Redirecionando para o novo espaço de trabalho..."
+  },
+  "shell": {
+    "select": "Selecionar",
+    "loading": "A carregar",
+    "myLibrary": "Minha biblioteca",
+    "workspaces": "Espaços de trabalho",
+    "noOtherWorkspace": "Nenhum outro espaço de trabalho",
+    "switchWorkspace": "Trocar de espaço de trabalho",
+    "account": "Conta",
+    "accountMenu": "Menu da conta",
+    "backToApp": "Voltar ao aplicativo",
+    "collapseSidebar": "Recolher barra lateral",
+    "expandSidebar": "Expandir barra lateral",
+    "openNavigation": "Abrir navegação",
+    "closeNavigation": "Fechar navegação",
+    "switchToDark": "Mudar para o tema escuro",
+    "switchToLight": "Mudar para o tema claro",
+    "showStarredFolders": "Mostrar pastas com estrela",
+    "hideStarredFolders": "Ocultar pastas com estrela",
+    "noStarredFolders": "Nenhuma pasta com estrela",
+    "members": "{{count}} membros",
+    "members_one": "{{count}} membro",
+    "members_many": "{{count}} membros",
+    "members_other": "{{count}} membros"
   }
 }

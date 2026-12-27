@@ -6,12 +6,15 @@ import { FirebaseModule } from '../firebase';
 import { GauzyModule } from '../gauzy';
 import { TermsModule } from '../terms/terms.module';
 import { AuthController } from './auth.controller';
+import { AccountDeletionSweepService } from './services/account-deletion-sweep.service';
 import { AuthOrchestratorService } from './services/auth-orchestrator.service';
 import { AuthenticationService } from './services/authentication.service';
 import { EmailService } from './services/email.service';
 import { GoogleAuthService } from './services/google-auth.service';
 import { LoginChain } from './services/login/login.chain';
+import { EverIdLoginState } from './services/login/state/ever-id-login.state';
 import { FirebaseLoginState } from './services/login/state/firebase-login.state';
+import { GauzyEverIdLoginState } from './services/login/state/gauzy-ever-id-login.state';
 import { GauzyLoginState } from './services/login/state/gauzy-login.state';
 import { FirebasePasswordResetStrategy } from './services/password-reset/firebase-password-reset.strategy';
 import { RequestPasswordChain } from './services/password-reset/password-request.chain';
@@ -37,6 +40,7 @@ import {
 } from './services/tokens';
 import { MergeTokenPolicy } from './services/tokens/policies/merge-token.policy';
 import { GauzyRefreshStrategy } from './services/tokens/refresh/gauzy-refresh.strategy';
+import { EverIdRefreshStrategy } from './services/tokens/refresh/ever-id-refresh.strategy';
 import { TokenStorageService } from './services/tokens/token-storage.service';
 import { FirebaseUpdateUserAvatarState } from './services/update-user-profile/state/firebase-update-user-avatar.state';
 import { FirebaseUpdateUserEmailState } from './services/update-user-profile/state/firebase-update-user-email.state';
@@ -47,6 +51,7 @@ import { UpdateUserProfileChain } from './services/update-user-profile/update-us
 import { WorkflowFirebaseProfileFactory } from './services/update-user-profile/workflow-profile.factory';
 import { UserProfileService } from './services/user-profile.service';
 import { UserService } from './services/user.service';
+import { TermsAccountController } from './terms-account.controller';
 
 @Module({
   imports: [
@@ -75,13 +80,14 @@ import { UserService } from './services/user.service';
     // is where the signup checkbox finally becomes a stored record.
     TermsModule,
   ],
-  controllers: [AuthController],
+  controllers: [AuthController, TermsAccountController],
   providers: [
     // Main orchestrator service
     AuthOrchestratorService,
 
     // Dedicated services
     UserService,
+    AccountDeletionSweepService,
     AuthenticationService,
     GoogleAuthService,
     EmailService,
@@ -101,11 +107,16 @@ import { UserService } from './services/user.service';
     FirebaseRefreshStrategy,
     FirebaseValidateStrategy,
     UserFactory,
+    EverIdRefreshStrategy,
 
     // Login State service
     FirebaseLoginState,
     GauzyLoginState,
     LoginChain,
+
+    // Optional Ever ID sign-in (used by EverIdModule)
+    EverIdLoginState,
+    GauzyEverIdLoginState,
 
     // Register State service
     FirebaseRegisterState,
@@ -140,6 +151,7 @@ import { UserService } from './services/user.service';
     UserProfileService,
     TokenService,
     MergeTokenPolicy,
+    EverIdLoginState,
   ],
 })
 export class AuthModule {}

@@ -1,5 +1,6 @@
 import { v4 as uuidv4 } from 'uuid';
-import { errorHandler } from './helpers/errors';
+import i18n from 'i18next';
+import { errorHandler, requestErrorHandler } from './helpers/errors';
 import IEditorImage, {
   DbImgData,
   IDbFolderData,
@@ -111,16 +112,23 @@ const uploadFile = async (
       const subStr = filename.name.slice(0, 10);
       res &&
         successMessage(
-          `File ${multipleUpload ? (filename.name.length > 10 ? `${subStr}...` : filename.name) : ''} loaded successfully`,
+          multipleUpload
+            ? i18n.t('hooks.toasts.fileLoadedNamed', {
+                name:
+                  filename.name.length > 10 ? `${subStr}...` : filename.name,
+              })
+            : i18n.t('hooks.toasts.fileLoaded'),
         );
       getExplorerData(folderId);
     } catch (error: any) {
       errorHandler(error);
     }
   } else {
+    // A multiple upload also names the file.
     errorMessage(
-      // also check if multiple upload then show name
-      `This file type is not supported. ${multipleUpload ? file.name : ''}`,
+      multipleUpload
+        ? `${i18n.t('extras.fileTypeNotSupported')} ${file.name}`
+        : i18n.t('extras.fileTypeNotSupported'),
     );
   }
 };
@@ -242,14 +250,15 @@ const updateImage = async (
             itemPublicLink: image?.url as any,
           }),
         );
-        updateMessage(id, 'Email sent successfully.', 'success');
+        updateMessage(id, i18n.t('toasts.emailSent'), 'success');
       } else {
-        !disableNotification && updateMessage(id, 'Image saved!', 'success');
+        !disableNotification &&
+          updateMessage(id, i18n.t('hooks.toasts.imageSaved'), 'success');
       }
     } catch (error: any) {
       // errorHandler(error);
       console.log(error);
-      updateMessage(id, 'Error while saving image', 'error');
+      updateMessage(id, i18n.t('hooks.toasts.imageSaveError'), 'error');
     } finally {
       store.dispatch(PanelAC.setLoaderState(false));
     }
@@ -321,7 +330,6 @@ const updateImageData = async ({
   title,
   parentId,
   trash,
-  likes,
   views,
   stage,
   originalImage,
@@ -333,7 +341,6 @@ const updateImageData = async ({
       title,
       parentId,
       trash,
-      likes,
       views,
       stage,
       originalImage as any,
@@ -482,7 +489,17 @@ const createImagesFolder = async (
 ): Promise<void> => {
   try {
     const newId = uuidv4();
-    await createNewFolderAPI(name, color, rootFolderId, newId, parentId);
+    const response = await createNewFolderAPI(
+      name,
+      color,
+      rootFolderId,
+      newId,
+      parentId,
+    );
+
+    // A refusal (parent deleted in another tab, nest level too deep) is an HTTP 200 with status
+    // "error": show its message and leave the explorer as it is.
+    if (!iDataResponseParser<typeof response.data>(response)) return;
 
     getExplorerData(parentId);
   } catch (error: any) {
@@ -602,10 +619,15 @@ const sendWhatsAppMessage = async (
   }
 };
 
+// The API answers 400 or 404 when the item cannot be liked (a broken link, a deleted item).
 const likeImage = async (sharedLinkId: string, isWorkspace: boolean) => {
-  const response = await likeImageAPI(sharedLinkId, isWorkspace);
-  const data = iDataResponseParser(response);
-  return data;
+  try {
+    const response = await likeImageAPI(sharedLinkId, isWorkspace);
+    return iDataResponseParser(response);
+  } catch (error: any) {
+    requestErrorHandler(error);
+    return null;
+  }
 };
 
 export {

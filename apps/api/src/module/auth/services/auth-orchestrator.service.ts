@@ -1,5 +1,17 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
+import type {
+  AccountDeletionOutcome,
+  AccountDeletionRun,
+} from '../../../common/account-deletion-marks';
+import {
+  ACCOUNT_EVENTS,
+  AccountDeletedEvent,
+} from '../../../common/events/account.events';
+import {
+  ACCOUNT_DELETION_REFUSED_WORKSPACE_ADMIN,
+  workspaceAdminRefusal,
+} from '../../../common/workspace-admin';
 import { IDataResponse } from '../../../interfaces/_types';
 import { SharedService } from '../../../services/shared/shared.service';
 import { sendError, sendResponse } from '../../../services/utils/sendResponse';
@@ -10,13 +22,17 @@ import {
 import { EmailService } from './email.service';
 import { GoogleAuthService } from './google-auth.service';
 import { UserProfileService } from './user-profile.service';
-import { UserService } from './user.service';
+import { SignInAccountKeptException, UserService } from './user.service';
 import { LoginChain } from './login/login.chain';
 import { RegisterChain } from './register';
 import { RequestPasswordChain } from './password-reset/password-request.chain';
 import { PasswordUpdateChain } from './password-update/password-update.chain';
 import { UpdateUserProfileChain } from './update-user-profile/update-user-profile.chain';
-import { IUpdateUserProfileProps, IUploadAvatarProfileProps, WorkflowProfileType } from './update-user-profile/interfaces/update-user-profile.interface';
+import {
+  IUpdateUserProfileProps,
+  IUploadAvatarProfileProps,
+  WorkflowProfileType,
+} from './update-user-profile/interfaces/update-user-profile.interface';
 
 /**
  * Re-exported from `AuthenticationService` rather than restated.
@@ -68,8 +84,8 @@ export class AuthOrchestratorService {
     private readonly registerChain: RegisterChain,
     private readonly requestPasswordChain: RequestPasswordChain,
     private readonly passwordUpdateChain: PasswordUpdateChain,
-    private readonly updateUserProfileChain: UpdateUserProfileChain
-  ) { }
+    private readonly updateUserProfileChain: UpdateUserProfileChain,
+  ) {}
 
   // ==================== AUTHENTICATION METHODS ====================
 
@@ -126,13 +142,18 @@ export class AuthOrchestratorService {
   async updateUserData(
     updateData: IUpdateUserProfileProps,
   ): Promise<IDataResponse> {
-    return this.updateUserProfileChain.execute(updateData, WorkflowProfileType.NAME);
+    return this.updateUserProfileChain.execute(
+      updateData,
+      WorkflowProfileType.NAME,
+    );
   }
 
   /**
    * Upload user avatar
    */
-  async uploadAvatar(uploadData: IUploadAvatarProfileProps): Promise<IDataResponse> {
+  async uploadAvatar(
+    uploadData: IUploadAvatarProfileProps,
+  ): Promise<IDataResponse> {
     return this.updateUserProfileChain.execute(
       uploadData,
       WorkflowProfileType.AVATAR,
@@ -145,7 +166,10 @@ export class AuthOrchestratorService {
   async changeUserEmail(
     updateData: IUpdateUserProfileProps,
   ): Promise<IDataResponse> {
-    return this.updateUserProfileChain.execute(updateData, WorkflowProfileType.EMAIL);
+    return this.updateUserProfileChain.execute(
+      updateData,
+      WorkflowProfileType.EMAIL,
+    );
   }
 
   /**
@@ -158,47 +182,151 @@ export class AuthOrchestratorService {
   }
 
   /**
-   * Delete user
+   * Deletes the account (`DELETE /api/v1/auth/user`): its
+   * shares, its files, its sign-in account, what other modules keep for it and its record. Refused
+   * with status `error`, the message naming the workspaces and `error.code` `workspace_admin`,
+   * while the account is the admin of any workspace; nothing is deleted then (the route answers
+   * it with HTTP 409).
+   *
+   * The account is marked as being deleted from before that check until the deletion ended
+   * (`AccountDeletionMarks`), so that a workspace the account creates meanwhile is either seen by
+   * the check or undone by its creation. The mark goes when the account is kept; it stays for a day
+   * once the sign-in account is gone, or may be.
+   *
+   * Once the sign-in account is gone the answer is a success, also when something else of the
+   * account could not be deleted: its owner can no longer sign in to delete it again, so the mark
+   * stays and the sweep finishes the deletion ({@link finishDeletion}).
    */
   async deleteUser(uid: string): Promise<IDataResponse> {
+    let run: AccountDeletionRun;
+    try {
+      run = await this.userService.markDeletion(uid);
+    } catch (error: any) {
+      return this.deletionFailed(uid, error);
+    }
+    const { answer, outcome } = await run.whileMarked(() =>
+      this.deleteMarkedUser(uid),
+    );
+    try {
+      await run.end(outcome);
+    } catch (error: any) {
+      // The answer stands: the mark stops counting by itself, a day after its last renewal, and the
+      // sweep then settles it.
+      this.logger.warn(
+        `The deletion mark of user ${uid} could not be updated`,
+        error,
+      );
+    }
+    return answer;
+  }
+
+  /**
+   * {@link deleteUser} for a caller that has marked the account itself (the deletion for Ever
+   * Platform): the caller renews the mark until this ends, and then ends it with the
+   * `outcome`. Never throws.
+   */
+  async deleteMarkedUser(
+    uid: string,
+  ): Promise<{ answer: IDataResponse; outcome: AccountDeletionOutcome }> {
+    let outcome: AccountDeletionOutcome = 'kept';
     try {
       this.logger.log(`Deleting user: ${uid}`);
 
-      await Promise.all([
-        this.sharedService.removeShared(uid),
-        this.userProfileService.deleteUserFiles(uid),
+      // Not while the account is the admin of a workspace: the deletion leaves workspaces as they
+      // are, so the workspace (and what the other members keep in it) would stay without its admin.
+      // Checked before anything is deleted; a failed check fails the deletion (the catch below).
+      const administered = await this.userService.workspacesAdministeredBy(uid);
+      if (administered.length) {
+        this.logger.warn(
+          `User not deleted: ${uid} is the admin of ${administered.length} workspace(s)`,
+        );
+        const answer = sendError(workspaceAdminRefusal(administered), {
+          code: ACCOUNT_DELETION_REFUSED_WORKSPACE_ADMIN,
+          workspaces: administered,
+        });
+        return { answer, outcome };
+      }
+
+      // Every step is waited for, also when one fails: the sign-in account may still go after
+      // another step failed, and the mark must not be called off before that is known.
+      const [signIn, ...media] = await Promise.allSettled([
         this.userService.deleteUser(uid),
+        ...this.deleteMedia(uid),
       ]);
+      if (signIn.status === 'rejected') {
+        const kept = signIn.reason instanceof SignInAccountKeptException;
+        outcome = kept ? 'kept' : 'unknown';
+        throw signIn.reason;
+      }
+      outcome = await this.deleteTheRest(uid, media);
 
-      this.eventEmitter.emit(
-        'analytics.track',
-        'User deleted! All user files deleted!',
-        { userId: uid },
-      );
-
-      this.logger.log(`User deleted successfully: ${uid}`);
-
-      return sendResponse(null);
+      return { answer: sendResponse(null), outcome };
     } catch (error: any) {
-      this.logger.error(`Failed to delete user: ${uid}`, error);
-      return sendError(
-        'Error while trying to delete user or user files!',
-        error,
-      );
+      return { answer: this.deletionFailed(uid, error), outcome };
     }
   }
 
   /**
-   * Set user custom claims
+   * Finishes a deletion that was left open: its process stopped, or it ended without deleting
+   * everything (see `AccountDeletionMarks.sweep`, which calls this). Deletes nothing unless Firebase
+   * confirms that the sign-in account is gone. Never throws.
    */
-  async setUserCustomClaims(uid: string, claims: any): Promise<IDataResponse> {
-    try {
-      await this.userService.setCustomClaims(uid, claims);
-      return sendResponse({ message: 'Custom claims updated successfully' });
-    } catch (error: any) {
-      this.logger.error(`Failed to set custom claims: ${uid}`, error);
-      return sendError('Failed to update custom claims', error);
+  async finishDeletion(uid: string): Promise<AccountDeletionOutcome> {
+    const exists = await this.userService.signInExists(uid);
+    if (exists === undefined) return 'unknown';
+    if (exists) return 'kept';
+    this.logger.log(`Finishing the deletion of user: ${uid}`);
+    return this.deleteTheRest(
+      uid,
+      await Promise.allSettled(this.deleteMedia(uid)),
+    );
+  }
+
+  /** Starts deleting the account's shares and files. */
+  private deleteMedia(uid: string): Promise<unknown>[] {
+    return [
+      this.sharedService.deleteShared(uid),
+      this.userProfileService.deleteUserFiles(uid),
+    ];
+  }
+
+  /**
+   * The last steps, only once the sign-in account is gone (an account that is kept keeps its
+   * record): what other modules keep for the account, such as its Ever ID links, and its record.
+   * They run also when deleting its shares or files (`media`) failed, since the record holds its
+   * e-mail and its stored OAuth tokens. Never throws: a failed step leaves the deletion `unfinished`.
+   */
+  private async deleteTheRest(
+    uid: string,
+    media: PromiseSettledResult<unknown>[],
+  ): Promise<'unfinished' | 'deleted'> {
+    const event: AccountDeletedEvent = { uid };
+    const others = await Promise.allSettled([
+      this.eventEmitter.emitAsync(ACCOUNT_EVENTS.deleted, event),
+      this.userService.deleteUserRecord(uid),
+    ]);
+    const failed = [...media, ...others].filter(
+      (step) => step.status === 'rejected',
+    );
+    if (failed.length) {
+      this.logger.error(
+        `User ${uid} is deleted, but something of it is left; the sweep tries again`,
+        failed.map((step) => step.reason),
+      );
+      return 'unfinished';
     }
+    this.eventEmitter.emit(
+      'analytics.track',
+      'User deleted! All user files deleted!',
+      { userId: uid },
+    );
+    this.logger.log(`User deleted successfully: ${uid}`);
+    return 'deleted';
+  }
+
+  private deletionFailed(uid: string, error: any): IDataResponse {
+    this.logger.error(`Failed to delete user: ${uid}`, error);
+    return sendError('Error while trying to delete user or user files!', error);
   }
 
   // ==================== EMAIL METHODS ====================
@@ -220,8 +348,11 @@ export class AuthOrchestratorService {
   /**
    * Generate email verification link
    */
-  async generateEmailVerificationLink(email: string): Promise<IDataResponse> {
-    return this.emailService.generateEmailVerificationLink(email);
+  async generateEmailVerificationLink(
+    email: string,
+    idToken: string,
+  ): Promise<IDataResponse> {
+    return this.emailService.generateEmailVerificationLink(email, idToken);
   }
 
   /**
@@ -234,8 +365,11 @@ export class AuthOrchestratorService {
   /**
    * Resend verification email
    */
-  async resendVerificationEmail(email: string): Promise<IDataResponse> {
-    return this.emailService.resendVerificationEmail(email);
+  async resendVerificationEmail(
+    email: string,
+    idToken: string,
+  ): Promise<IDataResponse> {
+    return this.emailService.resendVerificationEmail(email, idToken);
   }
 
   // ==================== UTILITY METHODS ====================

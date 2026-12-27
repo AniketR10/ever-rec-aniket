@@ -24,11 +24,19 @@
       "inviteLinkError": "Impossible de créer le lien d'invitation à l'espace de travail.",
       "copyError": "Impossible de copier.",
       "add3Chapters": "Veuillez ajouter au moins 3 chapitres.",
+      "tooManyChapters": "Une vidéo peut contenir au maximum {{max}} chapitres. Supprimez-en quelques-uns pour enregistrer.",
+      "chapterTitleTooLong": "Les titres de chapitre peuvent contenir au maximum {{max}} caractères. Raccourcissez les plus longs pour enregistrer.",
       "chaptersSaved": "Chapitres enregistrés avec succès.",
       "noSourceURL": "Cette image n'a pas d'URL source.",
       "problemDeletingVideo": "Un problème est survenu lors de la tentative de suppression de votre vidéo.",
       "imageDeleted": "L'image a été supprimée avec succès !",
-      "problemDeletingImage": "Un problème est survenu lors de la tentative de suppression de votre image."
+      "problemDeletingImage": "Un problème est survenu lors de la tentative de suppression de votre image.",
+      "insufficientPermissions": "Autorisations insuffisantes.",
+      "fileLoaded": "Fichier téléchargé avec succès.",
+      "fileLoadedNamed": "Fichier {{name}} téléchargé avec succès.",
+      "imageSaved": "Image enregistrée.",
+      "imageSaveError": "Impossible d'enregistrer l'image.",
+      "videoUploadFailed": "Impossible de télécharger la vidéo."
     },
     "noComments": "Aucun commentaire",
     "noItemData": "Aucune donnée d'élément",
@@ -76,6 +84,27 @@
     "profile": "Profil",
     "administration": "Administration"
   },
+  "everApps": {
+    "title": "Applications",
+    "switchLabel": "Passer à une autre plateforme ou application Ever",
+    "add": "Ajouter",
+    "addLabel": "Ajouter vos propres applications dans Ever Platform",
+    "lines": {
+      "platform": "Un seul compte pour toutes les applications Ever",
+      "works": "Des agents IA qui font tourner votre entreprise",
+      "teams": "Gestion du travail et des projets",
+      "gauzy": "ERP, CRM et RH dans une seule application",
+      "rec": "Capture et enregistrement d'écran",
+      "traduora": "Gestion des traductions pour les équipes",
+      "demand": "Commerce et places de marché à la demande",
+      "tech": "Ingénieurs et agents opérés, à engager",
+      "one": "La plateforme ouverte sous les applications Ever",
+      "now": "Le marché ouvert du temps",
+      "ops": "Le centre de contrôle des agents IA et des équipes",
+      "pay": "Des paiements qui s’écoulent à la seconde",
+      "fire": "L’IA locale, réglée pour votre machine"
+    }
+  },
   "notFound": {
     "workspace": {
       "heading": "Aucun espace de travail trouvé",
@@ -108,6 +137,7 @@
     "dropFiles": "Déposez les fichiers ici...",
     "logoDescription": "Téléchargez un logo ou un avatar pour votre espace de travail. Format JPG ou PNG uniquement. La taille maximale du fichier est de 30 Ko.",
     "invitedToJoin": "vous a invité à rejoindre",
+    "joinWorkspaceOnRec": "l'espace de travail <1>{{workspaceName}}</1> sur Rec.",
     "workspaceMembers": "Membres de l'espace de travail",
     "teamMembers": "Membres de l'équipe",
     "teams": "Équipes",
@@ -161,16 +191,16 @@
     "deleteWorkspace": "Supprimer l'espace de travail"
   },
   "header": {
-    "searchFiles": "Rechercher des fichiers...",
+    "searchFiles": "Rechercher des fichiers",
     "help": "Centre d'aide",
-    "helpSoon": "Centre d'aide bientôt disponible !",
+    "helpSoon": "Centre d'aide bientôt disponible",
     "notifications": "Notifications",
-    "notificationsSoon": "Notifications bientôt disponibles !",
+    "notificationsSoon": "Notifications bientôt disponibles",
     "companySettings": "Paramètres de l'entreprise",
     "user": {
       "addNewCompany": "Ajouter une nouvelle entreprise",
       "installChrome": "Installer l'extension Chrome",
-      "availableSoon": "Bientôt disponible dans le Chrome Web Store !",
+      "availableSoon": "Bientôt disponible dans le Chrome Web Store",
       "signout": "Se déconnecter"
     }
   },
@@ -621,6 +651,18 @@
       "saveEachFile": "Demander où enregistrer chaque fichier avant de le télécharger.",
       "saveEachFileDescription": "Remarque : Pour utiliser cette fonctionnalité, vous devez autoriser l'extension à gérer les téléchargements lorsque la fenêtre de demande d'autorisation apparaît. De plus, ce n'est que lorsque cette option est activée que vous pouvez spécifier un sous-dossier par défaut pour enregistrer les captures d'écran sur votre disque local. Par défaut, le dossier 'Téléchargements' est utilisé si vous ne spécifiez pas de sous-dossier.",
       "addDateAndUrl": "Ajouter la date et l'URL en haut d'une capture d'écran."
+    },
+    "appearance": {
+      "description": "Apparence et langue d'Ever Rec dans ce navigateur",
+      "theme": "Thème",
+      "themeHint": "S'applique uniquement à ce navigateur",
+      "light": "Clair",
+      "dark": "Sombre",
+      "system": "Système",
+      "languageHint": "La langue de l'application dans ce navigateur",
+      "saving": "Enregistrement des captures",
+      "savingHint": "Format de fichier, dossier de téléchargement et liens Google Drive pour l'extension de navigateur",
+      "savingPreferences": "Enregistrement Préférences"
     }
   },
   "modals": {
@@ -799,5 +841,29 @@
     "videoDeletedAndRedirect": "Vidéo supprimée avec succès. Redirection vers votre espace de travail...",
     "videoMovedToTrashAndRedirecting": "Vidéo déplacée vers la corbeille avec succès. Redirection vers Mes vidéos...",
     "joinedWorkspaceSuccess": "Vous avez rejoint l'espace de travail avec succès. Redirection vers le nouvel espace de travail..."
+  },
+  "shell": {
+    "select": "Sélectionner",
+    "loading": "Chargement",
+    "myLibrary": "Ma bibliothèque",
+    "workspaces": "Espaces de travail",
+    "noOtherWorkspace": "Aucun autre espace de travail",
+    "switchWorkspace": "Changer d'espace de travail",
+    "account": "Compte",
+    "accountMenu": "Menu du compte",
+    "backToApp": "Retour à l'application",
+    "collapseSidebar": "Réduire la barre latérale",
+    "expandSidebar": "Développer la barre latérale",
+    "openNavigation": "Ouvrir la navigation",
+    "closeNavigation": "Fermer la navigation",
+    "switchToDark": "Passer au thème sombre",
+    "switchToLight": "Passer au thème clair",
+    "showStarredFolders": "Afficher les dossiers favoris",
+    "hideStarredFolders": "Masquer les dossiers favoris",
+    "noStarredFolders": "Aucun dossier favori",
+    "members": "{{count}} membres",
+    "members_one": "{{count}} membre",
+    "members_many": "{{count}} membres",
+    "members_other": "{{count}} membres"
   }
 }

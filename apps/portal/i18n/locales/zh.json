@@ -24,11 +24,19 @@
       "inviteLinkError": "无法创建工作区邀请链接。",
       "copyError": "无法复制。",
       "add3Chapters": "请至少添加3个章节。",
+      "tooManyChapters": "每个视频最多可包含{{max}}个章节。请删除部分章节后再保存。",
+      "chapterTitleTooLong": "章节标题最多可包含{{max}}个字符。请缩短过长的标题后再保存。",
       "chaptersSaved": "章节保存成功。",
       "noSourceURL": "此图片没有来源URL。",
       "problemDeletingVideo": "尝试删除您的视频时出现问题。",
       "imageDeleted": "图片已成功删除！",
-      "problemDeletingImage": "尝试删除您的图片时出现问题。"
+      "problemDeletingImage": "尝试删除您的图片时出现问题。",
+      "insufficientPermissions": "权限不足。",
+      "fileLoaded": "文件已成功上传。",
+      "fileLoadedNamed": "文件 {{name}} 已成功上传。",
+      "imageSaved": "图片已保存。",
+      "imageSaveError": "无法保存图片。",
+      "videoUploadFailed": "无法上传视频。"
     },
     "noComments": "暂无评论",
     "noItemData": "无项目数据",
@@ -76,6 +84,27 @@
     "profile": "个人资料",
     "administration": "管理"
   },
+  "everApps": {
+    "title": "应用",
+    "switchLabel": "切换到其他 Ever 平台或应用",
+    "add": "添加",
+    "addLabel": "添加您自己的应用到 Ever Platform",
+    "lines": {
+      "platform": "一个账户，畅用所有 Ever 应用",
+      "works": "为您运营业务的 AI 智能体",
+      "teams": "工作与项目管理",
+      "gauzy": "集 ERP、CRM 与人力资源于一体",
+      "rec": "屏幕截图与录制",
+      "traduora": "面向团队的翻译管理",
+      "demand": "电商与按需服务市场",
+      "tech": "可聘用的工程师与托管智能体",
+      "one": "Ever 应用背后的开放平台",
+      "now": "开放的时间市场",
+      "ops": "AI 智能体与团队的任务控制中心",
+      "pay": "按秒流动的支付",
+      "fire": "本地 AI，为你的机器调优"
+    }
+  },
   "notFound": {
     "workspace": {
       "heading": "未找到工作区",
@@ -108,6 +137,7 @@
     "dropFiles": "将文件拖放到此处...",
     "logoDescription": "为您的工作区上传徽标或头像。仅支持JPG或PNG格式。最大文件大小为30 KB。",
     "invitedToJoin": "邀请您加入",
+    "joinWorkspaceOnRec": "Rec 上的工作区 <1>{{workspaceName}}</1>。",
     "workspaceMembers": "工作区成员",
     "teamMembers": "团队成员",
     "teams": "团队",
@@ -161,16 +191,16 @@
     "deleteWorkspace": "删除工作区"
   },
   "header": {
-    "searchFiles": "搜索文件...",
+    "searchFiles": "搜索文件",
     "help": "帮助中心",
-    "helpSoon": "帮助中心即将推出！",
+    "helpSoon": "帮助中心即将推出",
     "notifications": "通知",
-    "notificationsSoon": "通知功能即将推出！",
+    "notificationsSoon": "通知功能即将推出",
     "companySettings": "公司设置",
     "user": {
       "addNewCompany": "添加新公司",
       "installChrome": "安装Chrome扩展程序",
-      "availableSoon": "即将上架Chrome网上应用店！",
+      "availableSoon": "即将上架Chrome网上应用店",
       "signout": "退出登录"
     }
   },
@@ -621,6 +651,18 @@
       "saveEachFile": "下载前询问每个文件的保存位置。",
       "saveEachFileDescription": "注意：要使用此功能，您需要在权限请求窗口弹出时允许扩展程序管理下载。此外，只有当此选项打开时，您才能指定默认子文件夹来将截图保存到本地磁盘。如果您不指定子文件夹，则默认为“下载”文件夹。",
       "addDateAndUrl": "在截图顶部添加日期和URL。"
+    },
+    "appearance": {
+      "description": "Ever Rec 在此浏览器中的外观和语言",
+      "theme": "主题",
+      "themeHint": "仅适用于此浏览器",
+      "light": "浅色",
+      "dark": "深色",
+      "system": "跟随系统",
+      "languageHint": "应用在此浏览器中使用的语言",
+      "saving": "保存截图",
+      "savingHint": "浏览器扩展的文件格式、下载文件夹和 Google 云端硬盘链接",
+      "savingPreferences": "保存 偏好设置"
     }
   },
   "modals": {
@@ -799,5 +841,27 @@
     "videoDeletedAndRedirect": "视频已成功删除。正在重定向到您的工作区...",
     "videoMovedToTrashAndRedirecting": "视频已成功移至回收站。正在重定向到“我的视频”...",
     "joinedWorkspaceSuccess": "已成功加入工作区。正在重定向到新工作区..."
+  },
+  "shell": {
+    "select": "选择",
+    "loading": "加载中",
+    "myLibrary": "我的媒体库",
+    "workspaces": "工作区",
+    "noOtherWorkspace": "没有其他工作区",
+    "switchWorkspace": "切换工作区",
+    "account": "账户",
+    "accountMenu": "账户菜单",
+    "backToApp": "返回应用",
+    "collapseSidebar": "收起侧边栏",
+    "expandSidebar": "展开侧边栏",
+    "openNavigation": "打开导航",
+    "closeNavigation": "关闭导航",
+    "switchToDark": "切换到深色主题",
+    "switchToLight": "切换到浅色主题",
+    "showStarredFolders": "显示已加星标的文件夹",
+    "hideStarredFolders": "隐藏已加星标的文件夹",
+    "noStarredFolders": "没有已加星标的文件夹",
+    "members": "{{count}} 位成员",
+    "members_other": "{{count}} 位成员"
   }
 }

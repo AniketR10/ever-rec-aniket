@@ -3,6 +3,8 @@ import {
   Controller,
   Delete,
   Get,
+  HttpException,
+  HttpStatus,
   Post,
   Put,
   Req,
@@ -11,7 +13,13 @@ import {
   UseInterceptors,
 } from '@nestjs/common';
 import { FileInterceptor } from '@nestjs/platform-express';
+import {
+  UPLOAD_FILE_BYTES,
+  uploadOptions,
+} from '../../common/multipart/upload-limits';
 import type { Request } from 'express';
+import { ACCOUNT_DELETION_REFUSED_WORKSPACE_ADMIN } from '../../common/workspace-admin';
+import { ResStatusEnum } from '../../enums/ResStatusEnum';
 import { IDataResponse } from '../../interfaces/_types';
 import { SharedService } from '../../services/shared/shared.service';
 import { RefreshToken } from './decorators/refresh-token.decorator';
@@ -28,6 +36,7 @@ import { AuthGuard, IRequestUser } from './guards/auth.guard';
 import { EmailOwnershipGuard } from './guards/email-ownership.guard';
 import { AuthOrchestratorService } from './services/auth-orchestrator.service';
 import { RefreshResponse, TokenService } from './services/tokens';
+import { getClientIp } from './client-ip';
 
 @Controller('auth')
 export class AuthController {
@@ -54,27 +63,9 @@ export class AuthController {
     // that retains raw addresses is a tracking database.
     return this.authOrchestratorService.register({
       ...body,
-      ip: this.getClientIp(request),
+      ip: getClientIp(request),
       userAgent: request?.headers?.['user-agent'] ?? null,
     });
-  }
-
-  /**
-   * First hop of `x-forwarded-for`, else the socket address.
-   *
-   * Only ever handed to `TermsAcceptanceService`, which hashes it with a
-   * per-deployment salt. A spoofed `x-forwarded-for` therefore corrupts one
-   * non-authoritative field of an audit row and nothing else.
-   */
-  private getClientIp(request: Request): string | null {
-    const forwarded = request?.headers?.['x-forwarded-for'];
-    const first = Array.isArray(forwarded) ? forwarded[0] : forwarded;
-
-    if (typeof first === 'string' && first.trim()) {
-      return first.split(',')[0].trim();
-    }
-
-    return request?.ip ?? null;
   }
 
   @Post('login')
@@ -98,7 +89,12 @@ export class AuthController {
 
   @UseGuards(AuthGuard)
   @Put('user-data')
-  @UseInterceptors(FileInterceptor('file'))
+  @UseInterceptors(
+    FileInterceptor(
+      'file',
+      uploadOptions({ fileSize: UPLOAD_FILE_BYTES.picture }),
+    ),
+  )
   async updateUserData(
     @User() user: IRequestUser,
     @Body() body: UpdateUserDto,
@@ -115,7 +111,12 @@ export class AuthController {
 
   @UseGuards(AuthGuard)
   @Post('upload-avatar')
-  @UseInterceptors(FileInterceptor('file'))
+  @UseInterceptors(
+    FileInterceptor(
+      'file',
+      uploadOptions({ fileSize: UPLOAD_FILE_BYTES.picture }),
+    ),
+  )
   async updateUserAvatar(
     @User() user: IRequestUser,
     @UploadedFile() file: Express.Multer.File,
@@ -135,10 +136,28 @@ export class AuthController {
     return this.authOrchestratorService.processGoogleLogin(credentials);
   }
 
+  /**
+   * Deletes the signed-in account. An account not deleted is answered with an HTTP error and the
+   * usual body (`status: "error"`), so that no client takes it for a deletion: 409 while the
+   * account is the admin of a workspace (`error.code` `workspace_admin`, the message naming the
+   * workspaces; nothing was deleted), 500 when the deletion failed and the account is still there,
+   * or may be (it can be deleted again). 200 once the sign-in account is gone: anything else of the
+   * account that could not be deleted is deleted later, by the sweep.
+   */
   @UseGuards(AuthGuard)
   @Delete('user')
-  async deleteUser(@User() user: IRequestUser) {
-    return await this.authOrchestratorService.deleteUser(user?.id);
+  async deleteUser(@User() user: IRequestUser): Promise<IDataResponse> {
+    const result = await this.authOrchestratorService.deleteUser(user?.id);
+    if (result.status === ResStatusEnum.success) return result;
+    const refused =
+      (result.error as { code?: unknown } | null)?.code ===
+      ACCOUNT_DELETION_REFUSED_WORKSPACE_ADMIN;
+    if (refused) throw new HttpException(result, HttpStatus.CONFLICT);
+    // The cause stays in the log: the body says only that the deletion failed.
+    throw new HttpException(
+      { ...result, error: null },
+      HttpStatus.INTERNAL_SERVER_ERROR,
+    );
   }
 
   @UseGuards(AuthGuard)
@@ -203,12 +222,34 @@ export class AuthController {
     return this.authOrchestratorService.sendEmailVerification(body.idToken);
   }
 
+  /**
+   * The caller's own session token, as `AuthGuard` reads it. Used to ask
+   * Firebase to mail the verification message to the signed-in address.
+   * When the guard let the request in by refreshing an expired ID token, the
+   * fresh token is the one Firebase accepts.
+   */
+  private getSessionIdToken(request: Request): string {
+    const refreshed = (request as Request & { refreshedIdToken?: string })
+      ?.refreshedIdToken;
+    if (refreshed) return refreshed;
+
+    const authHeader = request?.headers?.['authorization'];
+    const bearer =
+      typeof authHeader === 'string' ? authHeader.split(' ')[1] : undefined;
+    const header = request?.headers?.['idtoken'];
+
+    return ((Array.isArray(header) ? header[0] : header) || bearer) as string;
+  }
+
+  @UseGuards(AuthGuard, EmailOwnershipGuard)
   @Post('generate-email-verification-link')
   async generateEmailVerificationLink(
     @Body() body: GenerateEmailVerificationLinkDto,
+    @Req() request: Request,
   ): Promise<IDataResponse> {
     return this.authOrchestratorService.generateEmailVerificationLink(
       body.email,
+      this.getSessionIdToken(request),
     );
   }
 
@@ -221,22 +262,15 @@ export class AuthController {
     );
   }
 
+  @UseGuards(AuthGuard, EmailOwnershipGuard)
   @Post('resend-verification-email')
   async resendVerificationEmail(
     @Body() body: { email: string },
+    @Req() request: Request,
   ): Promise<IDataResponse> {
-    return this.authOrchestratorService.resendVerificationEmail(body.email);
-  }
-
-  @UseGuards(AuthGuard)
-  @Post('set-custom-claims')
-  async setCustomClaims(
-    @User() user: IRequestUser,
-    @Body() body: { claims: any },
-  ): Promise<IDataResponse> {
-    return this.authOrchestratorService.setUserCustomClaims(
-      user?.id,
-      body.claims,
+    return this.authOrchestratorService.resendVerificationEmail(
+      body.email,
+      this.getSessionIdToken(request),
     );
   }
 }

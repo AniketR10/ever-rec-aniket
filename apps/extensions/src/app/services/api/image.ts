@@ -75,7 +75,6 @@ const updateImageDataAPI = async (
   title: string | undefined,
   parentId: string | false,
   trash: boolean,
-  likes: { uid: string; timestamp: number }[],
   views: number,
   stage: any,
   originalImage: string | undefined,
@@ -86,7 +85,6 @@ const updateImageDataAPI = async (
     title,
     parentId,
     trash,
-    likes,
     views,
     stage,
     originalImage,
@@ -137,7 +135,7 @@ const createNewFolderAPI = async (
   rootFolderId: string | false,
   newId: string,
   parentId: string | false,
-): Promise<void> => {
+): Promise<IDataResponse<IDbFolderData | null>> => {
   return api.post(`/api/v1/image/folder`, {
     name,
     color,

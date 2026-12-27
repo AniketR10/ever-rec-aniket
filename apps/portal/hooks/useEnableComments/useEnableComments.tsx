@@ -34,9 +34,15 @@ import {
   ResStatusEnum,
 } from '../../app/interfaces/IApiResponse';
 import { responseDataParser } from 'app/services/helpers/responseDataParser';
-import { errorHandler } from '../../app/services/helpers/errors';
+import {
+  errorHandler,
+  requestErrorHandler,
+} from '../../app/services/helpers/errors';
 import { useTranslation } from 'react-i18next';
 // this can and should be refactored into a component as it just returns a useMemo() template.
+
+// The API's exact text when the share behind a public page is gone (shared.service.ts).
+const SHARED_ITEM_NOT_FOUND = 'Shared item not found.';
 
 interface commentDeleteIntF {
   state: boolean;
@@ -321,6 +327,44 @@ const useEnableComments = ({
     setCommentDeleteModalState({ state: false, commentId: '' });
   };
 
+  // The API refuses a comment write with HTTP 200 and `status: error`, which responseDataParser
+  // throws. Only a share that is gone leaves the page with nothing to show: any other refusal (too
+  // long, comment already deleted) or a failed request is a message, and the page stays.
+  const commentWriteFailed = (e: any) => {
+    requestErrorHandler(e);
+
+    if (
+      e?.status === ResStatusEnum.error &&
+      e?.message === SHARED_ITEM_NOT_FOUND
+    ) {
+      setPublicError && setPublicError(true);
+    }
+  };
+
+  // A comment write answers with the one comment it stored (nothing for a delete), not with the
+  // list: read the list again. The write went through by then, so a failed read must not be shown
+  // as a refused write (the user would post the comment twice): the list just stays as it is.
+  const reloadComments = async () => {
+    if (!item?.dbData?.id) return;
+
+    try {
+      const data = await getUpdatedComments(
+        itemType,
+        item.dbData.id,
+        isPublic,
+        isPublic ? item.dbData.uid || null : null,
+        limit,
+      );
+      if (!data?.comments) return;
+
+      handleCommentsLengthInState(data);
+      setComments(data.comments);
+      setAllCommentsNumber(data.commentsLength);
+    } catch (e) {
+      console.log(e);
+    }
+  };
+
   const deleteCommentConfirm = async (commentId: string) => {
     try {
       if (item?.dbData?.id) {
@@ -336,26 +380,25 @@ const useEnableComments = ({
             isPublic,
             limit,
           ));
-        const data = responseDataParser(response, 'Shared item not found');
+        // Throws on any refusal (e.g. the comment was already deleted in another tab): the list stays.
+        const data = responseDataParser(response);
 
-        if (data.limit) {
+        if (data?.limit) {
           router.query = { ...router.query, limit: data.limit };
           router.replace({ query: router.query });
         }
 
-        handleCommentsLengthInState(data);
-        setComments(data.comments);
-        setAllCommentsNumber(data.commentsLength);
-        setLocalLoaderState(false);
         resetEditState();
         infoMessage(t('hooks.toasts.commentDeleted'));
         setDeleteBoolean(true);
+        await reloadComments();
       } else {
         errorHandler(t('hooks.noItemData'));
       }
     } catch (e) {
-      errorHandler(e);
-      setPublicError && setPublicError(true);
+      commentWriteFailed(e);
+    } finally {
+      setLocalLoaderState(false);
     }
   };
 
@@ -377,7 +420,6 @@ const useEnableComments = ({
       item?.dbData?.id
     ) {
       setLocalLoaderState(true);
-      let updatedComments;
       let editedMessage;
 
       try {
@@ -395,7 +437,8 @@ const useEnableComments = ({
             limit,
           );
 
-          updatedComments = responseDataParser(response);
+          // Throws on a refusal: the draft and the open box stay.
+          responseDataParser(response);
 
           if (response.status !== ResStatusEnum.error) {
             editedMessage = 'Comment edited.';
@@ -411,26 +454,20 @@ const useEnableComments = ({
             limit,
           );
 
-          updatedComments = responseDataParser(response);
-
-          handleCommentsLengthInState(updatedComments);
+          // Throws on a refusal: the draft and the open box stay.
+          responseDataParser(response);
         } else {
           return errorHandler({ message: t('hooks.commentEmpty') });
         }
 
-        setLocalLoaderState(false);
         editedMessage && infoMessage(t('hooks.commentEdited'));
         resetEditState();
-
-        if (updatedComments.message) {
-          responseDataParser(updatedComments);
-        } else {
-          setComments(updatedComments.comments);
-          setAllCommentsNumber(updatedComments.commentsLength);
-        }
+        await reloadComments();
       } catch (e) {
-        errorHandler(e);
-        setPublicError && setPublicError(true);
+        commentWriteFailed(e);
+      } finally {
+        // Also after a refusal: a box left on "Posting" ignores every later submit.
+        setLocalLoaderState(false);
       }
     }
   };
@@ -476,52 +513,33 @@ const useEnableComments = ({
       commentValue === editCommentState.commentContent;
 
     return (
-      <div className="tw-flex tw-flex-col tw-justify-between tw-min-h-500px tw-w-395px">
+      <div className={styles.template}>
         {comments.length === 0 ? (
-          <div className="tw-flex tw-flex-col tw-justify-center tw-align-center">
-            <h6
-              ref={commentsHeaderRef}
-              className="tw-text-primary-purple tw-font-bold tw-m-4"
-            >
+          <div className={styles.empty}>
+            <h6 ref={commentsHeaderRef} className={styles.emptyTitle}>
               {t('hooks.noComments')}
             </h6>
-            <span className="tw-inline-flex tw-justify-center">
-              <img
-                src="/contentImages/comments-icon.svg"
-                alt="no comments"
-                className="tw-pt-177px tw-w-50p"
-              />
+            <span className={styles.emptyPicture}>
+              <img src="/contentImages/comments-icon.svg" alt="no comments" />
             </span>
           </div>
         ) : (
-          <div className="tw-overflow-x-hidden scroll-div tw-max-h-395px tw-px-2 tw-pl-2 tw-mr-2 tw-mt-2">
+          <div className={classNames(styles.list, 'scroll-div')}>
             {comments.map((comment: any, index: number) => (
               <div
                 className={classNames(
                   styles.wrapper,
-                  'tw-px-1 tw-flex tw-flex-col tw-mb-13px tw-rounded-md',
-                  'tw-pt-1 hover:tw-bg-light-grey hover:tw-shadow hover:tw-cursor-pointer',
-                  index === comments.length - 1
-                    ? 'tw-bg-blue-grey tw-rounded-md tw-p-1 tw-w-105p tw--ml-2point5p'
-                    : '',
+                  index === comments.length - 1 ? styles.latest : '',
                 )}
                 key={comment.id}
               >
                 {index === comments.length - 1 && (
-                  <span
-                    className="tw-pl-3 tw-text-sm tw-italic tw-text-app-grey tw-mb-2 mx-xl:tw-ml-2"
-                    ref={lastestComment}
-                  >
+                  <span className={styles.latestLabel} ref={lastestComment}>
                     {t('hooks.latestComment')}
                   </span>
                 )}
-                <div className="tw-flex tw-ml-2 tw-mr-2">
-                  <div
-                    className={classNames(
-                      index === comments.length - 1 ? 'tw-ml-2' : '',
-                      'tw-min-w-40px tw-mt-2 tw-w-40px tw-h-40px tw-mr-2',
-                    )}
-                  >
+                <div className={styles.commentBody}>
+                  <div className={styles.avatar}>
                     <img
                       src={
                         comment.user?.photoURL
@@ -529,35 +547,18 @@ const useEnableComments = ({
                           : `/sign/default-profile.svg`
                       }
                       alt=""
-                      className="tw-w-full tw-h-full tw-rounded-full"
                     />
                   </div>
-                  <div
-                    title={comment.content}
-                    className="tw-font-roboto tw-font-semibold tw-color-black tw-mt-2 tw-break-words"
-                  >
+                  <div title={comment.content} className={styles.commentText}>
                     {comment.content}
                   </div>
                 </div>
-                <div className="tw-flex tw-justify-between lg:tw-ml-2 mx-xl:tw-ml-2 tw-ml-10px tw-mt-10px">
-                  <div
-                    className={classNames(
-                      index === comments.length - 1 ? 'tw-ml-1' : '',
-                      'tw-text-app-grey-darker tw-text-sm',
-                    )}
-                  >
-                    {comment.timestamp}
-                  </div>
-                  {comment.user?.id === user?.id && (
-                    <div
-                      className={classNames(
-                        styles.editDeleteWrapper,
-                        'tw-ml-2 mx-xl:tw-mr-6',
-                      )}
-                    >
+                <div className={styles.commentMeta}>
+                  <div className={styles.timestamp}>{comment.timestamp}</div>
+                  {comment.isOwn && user?.id && (
+                    <div className={styles.editDeleteWrapper}>
                       <div
-                        className="tw-text-app-grey-darker default:tw-mr-5px tw-text-sm tw-cursor-pointer
-sm:tw-mr-13px lg:tw-mr-5px xl:tw-mr-13px"
+                        className={styles.editLink}
                         onClick={() =>
                           editCommentInit(comment.id, comment.content)
                         }
@@ -565,7 +566,7 @@ sm:tw-mr-13px lg:tw-mr-5px xl:tw-mr-13px"
                         {t('common.edit')}
                       </div>
                       <div
-                        className="tw-text-red lg:tw-mr-2 tw-text-sm tw-cursor-pointer"
+                        className={styles.deleteLink}
                         onClick={() => openCommentDeleteModal(comment.id)}
                       >
                         {t('common.delete')}
@@ -575,46 +576,42 @@ sm:tw-mr-13px lg:tw-mr-5px xl:tw-mr-13px"
                 </div>
               </div>
             ))}
-            <div className="tw-flex tw-justify-around">
+            <div className={styles.pager}>
               {loadButtonsState.loadLess && (
-                <div
-                  className="tw-underline tw-text-blue tw-cursor-pointer tw-my-2"
+                <button
+                  type="button"
+                  className={styles.pagerLink}
                   onClick={loadLessComments}
                 >
                   {t('hooks.prev')}
-                </div>
+                </button>
               )}
               {loadButtonsState.loadMore && (
-                <div
-                  className="tw-underline tw-text-blue tw-cursor-pointer tw-my-2"
+                <button
+                  type="button"
+                  className={styles.pagerLink}
                   onClick={loadMoreComments}
                 >
                   {t('hooks.next')}
-                </div>
+                </button>
               )}
             </div>
           </div>
         )}
 
         {showCommentTextBox ? (
-          <form
-            className="tw-flex tw-justify-center tw-w-full tw-mt-1 tw-px-2"
-            onSubmit={commentSubmitHandler}
-          >
-            <div className="tw-bottom-13px tw-border tw-border-solid tw-border-primary-purple tw-box-border tw-rounded-md tw-w-full tw-p-5px">
+          <form className={styles.form} onSubmit={commentSubmitHandler}>
+            <div className={styles.composer}>
               <textarea
-                className={classNames(
-                  styles.textareaStyle,
-                  'tw-w-full tw-h-40px tw-resize-none tw-indent-1 tw-pl-2 tw-pt-2',
-                )}
+                className={styles.textareaStyle}
                 name="comment"
                 placeholder={t('page.video.commentsSection.placeholder')}
                 value={commentValue}
                 onChange={commentOnChange}
                 ref={textAreaRef}
               />
-              <div className="tw-flex tw-justify-between tw-items-end">
-                <div className="tw-flex">
+              <div className={styles.composerRow}>
+                <div className={styles.composerTools}>
                   <Tooltip placement="topLeft" title="Emoji">
                     {emojiContainer}
                   </Tooltip>
@@ -624,12 +621,9 @@ sm:tw-mr-13px lg:tw-mr-5px xl:tw-mr-13px"
                   /> */}
                 </div>
 
-                <div className="tw-flex">
+                <div className={styles.composerActions}>
                   <button
-                    className={classNames(
-                      'tw-bg-primary-purple tw-rounded-md tw-text-white tw-p-5px tw-m-3px tw-cursor-pointer hover:tw-font-bold tw-w-100px',
-                      commentInEditAndUnchanged && 'tw-bg-app-grey',
-                    )}
+                    className={styles.submitButton}
                     role="submit"
                     ref={textAreaSubmitBtnRef}
                     disabled={commentInEditAndUnchanged}
@@ -642,7 +636,7 @@ sm:tw-mr-13px lg:tw-mr-5px xl:tw-mr-13px"
                   </button>
                   <div
                     onClick={cancelComment}
-                    className="tw-bg-white tw-rounded-md tw-text-primary-purple tw-p-5px tw-m-3px tw-cursor-pointer hover:tw-font-bold tw-border tw-border-solid tw-border-primary-purple hover:tw-bg-light-gray tw-w-90px tw-text-center"
+                    className={styles.cancelButton}
                     id="cancel-comments"
                   >
                     {t('common.cancel')}
@@ -652,7 +646,7 @@ sm:tw-mr-13px lg:tw-mr-5px xl:tw-mr-13px"
             </div>
           </form>
         ) : (
-          <div className="tw-px-2">
+          <div>
             {/* TODO */}
             {/* {!isPublic && (
               <button
@@ -673,7 +667,7 @@ tw-border-primary-purple tw-rounded-md tw-border-solid tw-border tw-text-primary
 
                   setShowCommentTextBox(true);
                 }}
-                className="tw-w-full tw-flex tw-justify-center tw-items-center tw-bg-primary-purple tw-rounded-md tw-text-white tw-h-45px hover:tw-bg-primary-light-purple hover:tw-underline"
+                className={styles.openButton}
               >
                 {t('hooks.leaveYourComments')}
               </button>
@@ -682,7 +676,7 @@ tw-border-primary-purple tw-rounded-md tw-border-solid tw-border tw-text-primary
                 onClick={() =>
                   router.push(preRoutes.auth + panelRoutes.login + urlParams)
                 }
-                className="tw-w-full tw-flex tw-justify-center tw-items-center tw-bg-primary-purple tw-rounded-md tw-text-white tw-h-55px hover:tw-bg-primary-light-purple hover:tw-underline"
+                className={styles.openButton}
               >
                 {t('hooks.loginToComment')}
               </button>
